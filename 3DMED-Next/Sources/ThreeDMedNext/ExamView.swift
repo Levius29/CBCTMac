@@ -1,0 +1,110 @@
+#if os(macOS)
+import SwiftUI
+import AppKit
+import Core
+import Imaging
+
+/// Reference CPU viewer. Clinical state is written only through Workspace/CaseStore.
+@MainActor struct ExamView: View {
+    @ObservedObject var workspace: Workspace
+    private enum Mode: String, CaseIterable { case axial="Assiale", coronal="Coronale", sagittal="Sagittale", oblique="Obliqua", panorex="Panorex", cross="Trasversale" }
+    @State private var mode:Mode = .axial
+    @State private var center = LPSPoint.zero
+    @State private var offset = 0.0
+    @State private var angle = 0.0
+    @State private var wlCenter = 0.0
+    @State private var wlWidth = 1.0
+    @State private var arcPosition = 0.5
+    @State private var thickness = 0.0
+    @State private var drawing = false
+    @State private var draft:[LPSPoint] = []
+    @State private var measure = false
+    @State private var measured:[LPSPoint] = []
+    @State private var image:CGImage?
+    @State private var labels:OrientationLabels?
+    @State private var plane:Plane?
+    @State private var aspect = 1.0
+    @State private var renderError:String?
+    @State private var prepared:PreparedArch?
+    private var activeCurve:ArchCurve? { workspace.store.value.archCurves.first }
+    var body: some View {
+        VStack(spacing:8) {
+            HStack {
+                Button("Importa serie DICOM…") { workspace.importDICOM() }.disabled(workspace.loading || workspace.store.value.volume != nil)
+                if workspace.loading { ProgressView().controlSize(.small) }
+                Spacer(); Text("Ricostruzione CPU · prototipo").font(.caption)
+            }
+            if let result=workspace.exam {
+                Picker("Vista",selection:$mode) { ForEach(Mode.allCases,id:\.self) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented)
+                HStack { Text("Livello"); Slider(value:$wlCenter,in:levelRange(result.grid)); Text(String(format:"%.0f",wlCenter)); Text("Finestra"); Slider(value:$wlWidth,in:1...max(2,Double(result.grid.intensityRange.upperBound)-Double(result.grid.intensityRange.lowerBound)+1)); Text(String(format:"%.0f",wlWidth)) }.font(.caption)
+                if mode == .panorex || mode == .cross {
+                    if mode == .cross { HStack { Text("Posizione arcata"); Slider(value:$arcPosition,in:0...1) } }
+                    else { HStack { Text("Spessore MIP"); Slider(value:$thickness,in:0...10); Text(String(format:"%.1f mm",thickness)) } }
+                } else {
+                    HStack { Text("Sezione"); Slider(value:$offset,in:offsetRange(result.grid)); Text(String(format:"%.1f mm",offset)); if mode == .oblique { Text("Inclinazione"); Slider(value:$angle,in:-80...80) } }
+                }
+                if let image {
+                    GeometryReader { geo in
+                        let w=min(geo.size.width,geo.size.height*aspect),h=w/aspect
+                        ZStack {
+                            Color.black
+                            Image(decorative:image,scale:1).resizable().interpolation(.none).frame(width:w,height:h)
+                                .overlay { GeometryReader { im in
+                                    Path { path in
+                                        guard let plane else{return};let points=drawing ? draft:measured
+                                        for (i,p) in points.enumerated(){ let q=screen(p,plane:plane,size:im.size);if i==0{path.move(to:q)}else{path.addLine(to:q)};path.addEllipse(in:CGRect(x:q.x-2,y:q.y-2,width:4,height:4));path.move(to:q) }
+                                    }.stroke(.yellow,lineWidth:1.5)
+                                }.allowsHitTesting(false) }
+                                .gesture(DragGesture(minimumDistance:0).onEnded { v in pick(u:v.location.x/w,v:v.location.y/h) })
+                            if let labels { VStack { Text(labels.top);Spacer();Text(labels.bottom) }.padding(4);HStack {Text(labels.left);Spacer();Text(labels.right)}.padding(4) }
+                            else if mode == .panorex { HStack {Text("R →");Spacer();Text("← L")}.padding(4) }
+                        }.frame(width:w,height:h).foregroundStyle(.white).position(x:geo.size.width/2,y:geo.size.height/2)
+                    }.frame(minHeight:200)
+                } else { Text(renderError ?? "Seleziona o traccia la curva d’arcata").frame(maxWidth:.infinity,maxHeight:.infinity) }
+                HStack {
+                    Button(drawing ? "Salva curva" : "Traccia arcata") { if drawing { if draft.count>=2 {workspace.setArch(draft);drawing=false;draft=[]} } else {mode = .axial;drawing=true;measure=false;draft=[]} }.disabled(drawing && draft.count<2)
+                    if drawing {Button("Annulla tracciato") { drawing=false;draft=[] }}
+                    Toggle("Misura",isOn:$measure).disabled(mode == .panorex || drawing).onChange(of:measure){_ in measured=[]}
+                    if measured.count==2,let mm=Measurements.distanceMM(measured[0],measured[1]) {Text(String(format:"%.2f mm",mm)).monospacedDigit()}
+                    Spacer()
+                    if let prepared {Text(String(format:"Arcata %.1f mm",prepared.lengthMM)).font(.caption)}
+                }
+                ForEach(Array(result.warnings.enumerated()),id:\.offset) { _,warning in Text(warning).font(.caption).foregroundStyle(.orange) }
+                if let renderError {Text(renderError).font(.caption).foregroundStyle(.orange)}
+            } else { Text("Seleziona i file di una sola serie. Le immagini rimangono in memoria per la sessione.").foregroundStyle(.secondary).frame(maxWidth:.infinity,maxHeight:.infinity) }
+        }.padding()
+        .onChange(of:workspace.store.value.volume?.id) { _ in reset() }
+        .onChange(of:activeCurve) { _ in prepare();refresh() }
+        .onChange(of:mode) { _ in offset=0;measured=[];measure=false;refresh() }
+        .onChange(of:offset) { _ in measured=[];refresh() }.onChange(of:angle) { _ in measured=[];refresh() }
+        .onChange(of:wlCenter) { _ in refresh() }.onChange(of:wlWidth) { _ in refresh() }
+        .onChange(of:arcPosition) { _ in measured=[];refresh() }.onChange(of:thickness) { _ in refresh() }
+        .onAppear { reset() }
+    }
+    private func levelRange(_ g:VolumeGrid)->ClosedRange<Double> {let r=g.intensityRange;return Double(r.lowerBound)...max(Double(r.lowerBound)+1,Double(r.upperBound))}
+    private func offsetRange(_ g:VolumeGrid)->ClosedRange<Double> {let d=g.boundsCornersMM.compactMap{Measurements.distanceMM(center,$0)}.max() ?? 1;return -max(1,d)...max(1,d)}
+    private func reset() { image=nil;measured=[];draft=[];drawing=false;offset=0; if let g=workspace.exam?.grid { center=g.centerMM;let r=levelRange(g);wlCenter=(r.lowerBound+r.upperBound)/2;wlWidth=max(1,r.upperBound-r.lowerBound) };prepare();refresh() }
+    private func prepare() { prepared=activeCurve.flatMap{try? PreparedArch($0)} }
+    private func screen(_ p:LPSPoint,plane:Plane,size:CGSize)->CGPoint {let dx=p.x-plane.centerMM.x,dy=p.y-plane.centerMM.y,dz=p.z-plane.centerMM.z;let a=plane.rightAxis,b=plane.downAxis;return CGPoint(x:(0.5+(dx*a.x+dy*a.y+dz*a.z)/plane.widthMM)*size.width,y:(0.5+(dx*b.x+dy*b.y+dz*b.z)/plane.heightMM)*size.height)}
+    private func pick(u:Double,v:Double) {guard let plane,u>=0,u<=1,v>=0,v<=1 else{return};let p=plane.point(u:u,v:v);guard workspace.exam?.grid.interpolated(at:p) != nil else{return};if drawing && mode == .axial {draft.append(p)}else if measure {if measured.count==2 {measured=[]};measured.append(p)} }
+    private func refresh() {
+        guard let result=workspace.exam else{image=nil;return};let g=result.grid
+        do {
+            let wl=try WindowLevel(center:wlCenter,width:wlWidth);let rec:ReconstructedImage
+            if mode == .panorex {guard let prepared else {image=nil;return};let height=max(1,offsetRange(g).upperBound);aspect=prepared.lengthMM/height;let h=max(1,min(320,Int(320/max(aspect,0.01))));rec=try Reconstruction.panoramic(g,arch:prepared,width:320,height:h,heightMM:height,thicknessMM:thickness);plane=nil;labels=nil}
+            else {
+                let p:Plane
+                if mode == .cross {guard let prepared else{image=nil;return};p=try prepared.crossSection(atMM:arcPosition*prepared.lengthMM,widthMM:35,heightMM:45)}
+                else {let base:Plane
+                    if mode == .oblique {let r=angle*Double.pi/180;base=try Plane(centerMM:center,rightAxis:.init(1,0,0),downAxis:.init(0,sin(r),-cos(r)),widthMM:1,heightMM:1)}
+                    else {let a:AnatomicalView = mode == .axial ? .axial:(mode == .coronal ? .coronal:.sagittal);base=try Plane(a,through:center,widthMM:1,heightMM:1)}
+                    let n=base.normal,c=LPSPoint(center.x+n.x*offset,center.y+n.y*offset,center.z+n.z*offset);p=try Plane(centerMM:c,rightAxis:base.rightAxis,downAxis:base.downAxis,widthMM:1,heightMM:1).fitted(to:g)
+                }
+                plane=p;labels=p.labels;aspect=p.widthMM/p.heightMM;let w=max(1,min(320,Int(320*min(1,aspect)))),h=max(1,min(320,Int(320/min(max(aspect,1),320))));rec=try Reconstruction.slice(g,plane:p,width:w,height:h)
+            }
+            let data=Data(rec.grayscale(wl,inverted:result.monochromeInverted));guard let provider=CGDataProvider(data:data as CFData) else{throw ImagingError.invalid("Immagine non disponibile")}
+            image=CGImage(width:rec.width,height:rec.height,bitsPerComponent:8,bitsPerPixel:8,bytesPerRow:rec.width,space:CGColorSpaceCreateDeviceGray(),bitmapInfo:CGBitmapInfo(rawValue:0),provider:provider,decode:nil,shouldInterpolate:false,intent:.defaultIntent);renderError=nil
+        } catch {image=nil;renderError=error.localizedDescription}
+    }
+}
+#endif

@@ -1,0 +1,16 @@
+.build/
+.swiftpm/
+DerivedData/
+dist/
+.DS_Store
+*.dcm
+*.DCM
+*.dicom
+*.nii
+*.nii.gz
+*.stl
+*.ply
+*.obj
+*.3dmed.json
+Cases/
+PatientData/

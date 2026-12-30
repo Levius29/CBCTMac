@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ "$(uname -s)" != Darwin ]]; then echo "Questo script richiede macOS." >&2; exit 1; fi
+xcrun --find swift >/dev/null
+swift test
+swift build -c release
+BIN="$(swift build -c release --show-bin-path)/3DMEDNext"
+mkdir -p dist
+STAGE="$(mktemp -d "$(pwd)/dist/.stage.XXXXXX")"
+trap 'rm -rf "$STAGE"' EXIT
+APP="$STAGE/3DMED Next.app"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/3DMEDNext"
+cp Resources/Info.plist "$APP/Contents/Info.plist"
+codesign --force --sign - --entitlements Resources/Sandbox.entitlements "$APP"
+codesign --verify --strict "$APP"
+DEST="$(pwd)/dist/3DMED Next.app"
+if [[ -e "$DEST" ]]; then mv "$DEST" "$(mktemp -d "$(pwd)/dist/backup.XXXXXX")/3DMED Next.app"; fi
+mv "$APP" "$DEST"
+echo "App pronta: $DEST"
