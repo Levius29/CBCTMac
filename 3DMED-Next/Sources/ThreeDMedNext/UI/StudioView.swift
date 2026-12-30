@@ -184,7 +184,9 @@ enum StudioPhase: String, CaseIterable, Identifiable {
             CGRect(x: x * w, y: y * h, width: max(1, cw * w - 8), height: max(1, ch * h - 8))
         }
         let full = CGRect(origin: .zero, size: CGSize(width: max(1, w - 8), height: max(1, h - 8)))
-        if workspace.registrationScene != nil || phase.tools.isEmpty { return [.volume: full] }
+        // In registrazione si vede il 3D; con un'anteprima tornano anche le sezioni, per controllarla.
+        if workspace.registrationScene != nil, workspace.registrationPreview == nil { return [.volume: full] }
+        if phase.tools.isEmpty { return [.volume: full] }
         guard workspace.exam != nil else { return [.volume: full] }
         let third: CGFloat = 1.0 / 3
         if let big = viewer.maximized {
@@ -401,7 +403,11 @@ enum StudioPhase: String, CaseIterable, Identifiable {
                     Text(warning).font(.caption).foregroundStyle(Lime.reference)
                 }
             }
-            Toggle("Registrazione generale ICP", isOn: $generalRegistration)
+            if !workspace.sectionScans.isEmpty {
+                Toggle(workspace.registrationPreview == nil ? "Contorni scansioni" : "Contorno dell'anteprima",
+                       isOn: $viewer.showScanContours)
+            }
+            Toggle("Registrazione delle scansioni", isOn: $generalRegistration)
                 .onChange(of: generalRegistration) { _, active in
                     workspace.setRegistrationScene(nil)
                     if active { workspace.selectPickMode(.combined) }

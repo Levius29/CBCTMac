@@ -36,5 +36,4 @@ Fasi: **Esame** (assiale, coronale, sagittale, 3D) · **Denti** (panoramica, ass
 
 ## Non fatto
 
-- Contorni delle scansioni registrate sulle sezioni (arrivano con la registrazione, PR 17, da portare nei nuovi riquadri).
-- `ExamView.swift` non è più usato: resta per non creare conflitti finché PR 17 non è unita.
+- Il contorno delle scansioni registrate compare sulle sezioni (portato dalla vecchia vista).

@@ -89,6 +89,8 @@ struct ScreenMeasure: Identifiable {
     @Published var implantPreview: Implant?
     @Published var measures: [ScreenMeasure] = []
     @Published var slabMM = 8.0
+    /// Contorni delle scansioni registrate sulle sezioni.
+    @Published var showScanContours = true
     /// Distanza in mm tra le sezioni trasversali affiancate.
     @Published var crossSpacing = 2.0
     /// Diametro dei nervi che si tracciano da ora, in mm.

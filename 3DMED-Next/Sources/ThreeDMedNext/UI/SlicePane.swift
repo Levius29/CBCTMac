@@ -3,6 +3,7 @@ import SwiftUI
 import Core
 import Imaging
 import Implants
+import Registration
 
 /// Un riquadro 2D: sezione anatomica, panoramica o sezione dell'arcata, collegato agli altri.
 @MainActor struct SlicePane: View {
@@ -11,6 +12,10 @@ import Implants
     let pane: PaneID
     @StateObject private var renderer = SliceRenderer()
     @State private var gesture: DragKind?
+    @State private var outline: ScanOutline?
+
+    /// I contorni delle scansioni, con il piano su cui sono stati tagliati.
+    private struct ScanOutline { let origin, normal: LPSPoint; let segments: [SectionSegment] }
 
     private enum DragKind {
         case click(CGPoint)
@@ -120,6 +125,7 @@ import Implants
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .clipped()
         .task(id: renderKey(geometry)) { render(geometry, grid: grid) }
+        .task(id: outlineKey(geometry)) { await updateOutline(geometry) }
     }
 
     private func orientation(_ geometry: PaneGeometry) -> some View {
@@ -152,11 +158,45 @@ import Implants
             result.implant(shown, catalog: viewer.catalog, geometry: geometry, selected: selected,
                            handles: viewer.tool == .implant && selected)
         }
+        if viewer.showScanContours, let outline, let plane = geometry.plane, outline.normal == plane.normal,
+           abs(plane.project(outline.origin).offsetMM) < 1e-6 {
+            var path = Path()
+            for segment in outline.segments {
+                guard let a = geometry.screen(segment.a)?.point, let b = geometry.screen(segment.b)?.point else { continue }
+                path.move(to: a); path.addLine(to: b)
+            }
+            result.strokes.append(PaneOverlay.Stroke(path: path,
+                color: workspace.registrationPreview == nil ? Color.green : Lime.reference, width: 1))
+        }
         for m in viewer.measures { result.measure(m.points, text: m.text, geometry: geometry, color: .white) }
         if viewer.tool == .distance || viewer.tool == .angle, !viewer.draft.isEmpty {
             result.measure(viewer.draft, text: nil, geometry: geometry, color: Lime.accent)
         }
         return result
+    }
+
+    private func outlineKey(_ g: PaneGeometry) -> [Double] {
+        guard viewer.showScanContours, let plane = g.plane else { return [] }
+        var key = [plane.centerMM.x, plane.centerMM.y, plane.centerMM.z, plane.normal.x, plane.normal.y, plane.normal.z]
+        for scan in workspace.sectionScans {
+            let t = scan.transform
+            key += [t.translation.x, t.translation.y, t.translation.z, t.qx, t.qy, t.qz, t.qw,
+                    Double(scan.mesh?.vertices.count ?? 0), Double(scan.id.hashValue)]
+        }
+        return key
+    }
+
+    private func updateOutline(_ g: PaneGeometry) async {
+        guard viewer.showScanContours, let plane = g.plane, !workspace.sectionScans.isEmpty else { outline = nil; return }
+        let scans = workspace.sectionScans, origin = plane.centerMM, normal = plane.normal
+        let segments = await Task.detached(priority: .userInitiated) {
+            scans.flatMap { object -> [SectionSegment] in
+                guard let mesh = object.mesh else { return [] }
+                return (try? ScanSections.contour(mesh: mesh, pose: object.transform, origin: origin, normal: normal)) ?? []
+            }
+        }.value
+        guard !Task.isCancelled else { return }
+        outline = ScanOutline(origin: origin, normal: normal, segments: segments)
     }
 
     private func pixelSize(_ rect: CGRect, limit: CGFloat) -> (Int, Int) {
