@@ -14,6 +14,17 @@ public struct CatalogMeasure: Codable, Equatable, Sendable {
     }
 }
 
+public struct ImplantConnectionDetails: Codable, Equatable, Sendable {
+    public let diameterMM: Double?
+    public let hexagonMM: Double?
+    public let coneAngleDegrees: Double?
+    public let indexingPositions: Int?
+    public let indexingStatus: String?
+    public let depthMM: Double?
+    public let angleNote: String?
+    public let source: String
+}
+
 public struct ImplantCatalogEntry: Codable, Equatable, Identifiable, Sendable {
     public var id: String { sku }
     public let sku: String
@@ -27,6 +38,7 @@ public struct ImplantCatalogEntry: Codable, Equatable, Identifiable, Sendable {
     public let coronalOuterDiameter: CatalogMeasure?
     public let apicalOuterDiameter: CatalogMeasure?
     public let dimensions: [String: CatalogMeasure]
+    public let connectionDetails: ImplantConnectionDetails?
     public let source: String
     public let geometryNote: String
 

@@ -75,7 +75,11 @@ public struct MUAInspector: View {
         } catch { message = "Impossibile calcolare una proposta." }
     }
     private func title(_ item: MUAPlanning.CatalogItem) -> String {
-        String(format:"%@ · Ø %.1f · %.0f° · H %.2g mm",item.id,item.diameterMM,item.angleDegrees,item.cuffHeightMM)
+        let base = String(format:"%@ · Ø %.1f · %.0f° · GH %.2g mm",item.id,item.diameterMM,item.angleDegrees,item.cuffHeightMM)
+        if let long = item.longSideHeightMM {
+            return base + String(format:" · lato lungo %.2g mm",long)
+        }
+        return base
     }
     public var body: some View {
         ScrollView {
