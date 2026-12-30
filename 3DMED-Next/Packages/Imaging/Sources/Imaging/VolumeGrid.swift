@@ -44,6 +44,18 @@ public struct VolumeGrid: Sendable {
     public var minimumSpacingMM:Double { min(spacing.x,spacing.y,spacing.z) }
     private func coords(_ p:LPSPoint)->LPSPoint { let d=p-origin; return .init(d.dot(u)/spacing.x,d.dot(v)/spacing.y,d.dot(n)/spacing.z) }
     private func value(_ x:Int,_ y:Int,_ z:Int)->Double { Double(values[(z*height+y)*width+x]) }
+    /// Local, private worker handoff. No voxel indices or affine are returned.
+    /// Caller supplies a new path in a private non-synchronized job directory.
+    /// Intensities are the original rescaled DICOM samples, not display values or assumed HU.
+    public func writeSegmentationNIfTI(to url: URL) throws {
+        let x=u*spacing.x,y=v*spacing.y,z=n*spacing.z
+        // NIfTI uses RAS; DICOM uses LPS. Voxel (0,0,0) is the centre at origin.
+        let affine=[-x.x,-y.x,-z.x,-origin.x,
+                    -x.y,-y.y,-z.y,-origin.y,
+                     x.z, y.z, z.z, origin.z]
+        try NIfTI1Transport.write(dimensions:[width,height,depth],
+            spacing:[spacing.x,spacing.y,spacing.z],rasAffine:affine,values:values,to:url)
+    }
     public func sample(at p:LPSPoint)->Float? { // nearest, retained for contract compatibility
         guard p.isFinite else{return nil}; let c=coords(p)
         let x=c.x.rounded(),y=c.y.rounded(),z=c.z.rounded()
