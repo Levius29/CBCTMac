@@ -110,3 +110,7 @@ Il worker Python di Segmentation resta un prototipo opzionale non incluso nel bu
 ## 10. Trasporto NIfTI per segmentazione offline (addendum compatibile)
 
 Imaging mantiene la proprietà esclusiva della griglia e scrive un NIfTI-1 .nii.gz locale Float32 (valori originali rescalati, non HU presunti), sform RAS in mm ottenuto da LPS e centri voxel, senza identificativi DICOM. Nessun indice/affine restituito all'app; solo URL del job. Gzip a blocchi non compressi con CRC, scrittura in file 0600 temporaneo e pubblicazione senza sovrascrittura; il chiamante deve usare cartella privata locale non sincronizzata e gestire cancellazione e cleanup. Precisione dell'affine Float32 verificata ai vertici del dominio; errore oltre 0,001 mm per coordinata bloccato. Non è un export clinico e non attiva runtime AI, server o rete. Il worker, i pesi e la sandbox restano soggetti ad approvazione e verifica separate.
+
+## Lettore DICOM ripreso dalla 3DMED corretta
+
+`Packages/Imaging` contiene un secondo target interno, `DICOMCore` (solo Foundation), copiato dalla 3DMED con le correzioni del 29/12/2026. Serve `DICOMImporter.scan/load`: cartella, file singolo, DICOMDIR, serie compresse (JPEG Lossless, JPEG 2000, RLE). Gli indici voxel restano dentro Imaging. Regole di Next invariate: immagini illeggibili, fette mancanti, spaziatura irregolare o pila inclinata bloccano l'importazione. Con scale di densità diverse nella stessa serie i valori sono riportati a una scala comune (errore entro mezzo passo di scala). `VolumeGrid` conserva i campioni importati come Int16 con scala.
