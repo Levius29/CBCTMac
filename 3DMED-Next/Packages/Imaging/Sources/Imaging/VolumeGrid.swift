@@ -62,3 +62,31 @@ public struct VolumeGrid: Sendable {
         return Float(mix(lo,hi,d))
     }
 }
+
+#if os(macOS)
+import Metal
+
+public extension VolumeGrid {
+    /// Display-only GPU transport. No clinical voxel indices or dimensions escape Imaging.
+    /// Texture intensities are normalized to 0...1, not Hounsfield units.
+    func makeDisplayTexture(device: MTLDevice) throws -> MTLTexture {
+        let desc=MTLTextureDescriptor()
+        desc.textureType = .type3D;desc.pixelFormat = .r16Float
+        desc.width=width;desc.height=height;desc.depth=depth
+        desc.storageMode=device.hasUnifiedMemory ? .shared:.managed
+        desc.usage = .shaderRead
+        guard let texture=device.makeTexture(descriptor:desc) else {throw ImagingError.invalid("Volume troppo grande per la memoria Metal")}
+        let lo=Double(intensityRange.lowerBound),span=max(1e-12,Double(intensityRange.upperBound)-lo)
+        // Upload one plane at a time: no second full-volume CPU allocation.
+        let count=width*height
+        var plane=[UInt16](repeating:0,count:count)
+        for z in 0..<depth {
+            for i in 0..<count {plane[i]=Float16(max(0,min(1,(Double(values[z*count+i])-lo)/span))).bitPattern}
+            plane.withUnsafeBytes { bytes in
+                texture.replace(region:MTLRegionMake3D(0,0,z,width,height,1),mipmapLevel:0,slice:0,withBytes:bytes.baseAddress!,bytesPerRow:width*2,bytesPerImage:count*2)
+            }
+        }
+        return texture
+    }
+}
+#endif
