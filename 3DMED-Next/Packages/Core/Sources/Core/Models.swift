@@ -40,10 +40,13 @@ public struct Implant: SpatialObject {
     public var geometry: Object3D
     public var diameterMM: Double
     public var lengthMM: Double
-    public init(geometry: Object3D = .init(), diameterMM: Double, lengthMM: Double) {
+    /// Optional for legacy schema-1 cases. Stable key of the selected commercial article.
+    public var catalogSKU: String?
+    public init(geometry: Object3D = .init(), diameterMM: Double, lengthMM: Double, catalogSKU: String? = nil) {
         self.geometry = geometry
         self.diameterMM = diameterMM
         self.lengthMM = lengthMM
+        self.catalogSKU = catalogSKU
     }
 }
 public struct MUA: SpatialObject {
