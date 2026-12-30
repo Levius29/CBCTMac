@@ -3,6 +3,8 @@ import Core
 
 public enum ImplantPlanningError: Error, Equatable, Sendable {
     case invalidPose, missingImplant, unknownCatalogIdentity, inconsistentCatalogIdentity
+    /// Il nuovo articolo ha un'altra connessione: i MUA scelti non sarebbero più compatibili.
+    case connectionChangeNotConfirmed
 }
 public enum ImplantJaw: String, CaseIterable, Sendable { case maxilla, mandible }
 
