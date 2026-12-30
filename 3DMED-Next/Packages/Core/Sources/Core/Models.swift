@@ -109,15 +109,18 @@ public struct ScanRegistration: Codable, Equatable, Identifiable, Sendable {
     /// Measured fraction (0...1) of the selected scan region that had a valid counterpart.
     public let overlap: Double
     public let sampleCount: Int
+    /// Cautious bound on the pose error over the registered region, along its freest motion. A low RMS
+    /// with a high value here means the surfaces fit but do not fix the position.
+    public let uncertaintyMM: Double
     public internal(set) var state: BuildState
     public init(scanID: UUID, volumeID: UUID, target: RegistrationTarget, targetID: UUID? = nil,
-                rmsMM: Double, medianMM: Double, p95MM: Double, maxMM: Double, overlap: Double, sampleCount: Int) {
+                rmsMM: Double, medianMM: Double, p95MM: Double, maxMM: Double, overlap: Double, sampleCount: Int, uncertaintyMM: Double) {
         id=UUID();self.scanID=scanID;self.volumeID=volumeID;self.target=target;self.targetID=targetID
         self.rmsMM=rmsMM;self.medianMM=medianMM;self.p95MM=p95MM;self.maxMM=maxMM
-        self.overlap=overlap;self.sampleCount=sampleCount;state = .current
+        self.overlap=overlap;self.sampleCount=sampleCount;self.uncertaintyMM=uncertaintyMM;state = .current
     }
     var hasValidMetrics: Bool {
-        [rmsMM,medianMM,p95MM,maxMM].allSatisfy { $0.isFinite && $0 >= 0 } && overlap.isFinite && (0...1).contains(overlap) && sampleCount > 0
+        [rmsMM,medianMM,p95MM,maxMM,uncertaintyMM].allSatisfy { $0.isFinite && $0 >= 0 } && overlap.isFinite && (0...1).contains(overlap) && sampleCount > 0
     }
 }
 public struct SegmentedStructure: SpatialObject {

@@ -19,7 +19,7 @@ final class ScanRegistrationCoreTests: XCTestCase {
     }
     private func record(_ scan: UUID, _ volume: UUID, on reference: UUID? = nil, rms: Double = 0.1) -> ScanRegistration {
         ScanRegistration(scanID: scan, volumeID: volume, target: reference == nil ? .volume : .scan, targetID: reference,
-                         rmsMM: rms, medianMM: 0.08, p95MM: 0.2, maxMM: 0.4, overlap: 0.9, sampleCount: 1200)
+                         rmsMM: rms, medianMM: 0.08, p95MM: 0.2, maxMM: 0.4, overlap: 0.9, sampleCount: 1200, uncertaintyMM: 0.3)
     }
     private func states(_ s: CaseStore) -> [UUID: BuildState] {
         Dictionary(uniqueKeysWithValues: (s.value.scanRegistrations ?? []).map { ($0.scanID, $0.state) })
@@ -62,7 +62,7 @@ final class ScanRegistrationCoreTests: XCTestCase {
         try f.store.edit {
             $0.segmentedStructures = [tooth]
             $0.scanRegistrations = [ScanRegistration(scanID: f.ios, volumeID: volume.id, target: .surface, targetID: tooth.id,
-                rmsMM: 0.1, medianMM: 0.1, p95MM: 0.2, maxMM: 0.3, overlap: 1, sampleCount: 100)]
+                rmsMM: 0.1, medianMM: 0.1, p95MM: 0.2, maxMM: 0.3, overlap: 1, sampleCount: 100, uncertaintyMM: 0.3)]
         }
         XCTAssertEqual(states(f.store), [f.ios: .current])
         try f.store.edit { $0.segmentedStructures.removeAll() }
