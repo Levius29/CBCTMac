@@ -3,9 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ "$(uname -s)" != Darwin ]]; then echo "Questo script richiede macOS." >&2; exit 1; fi
 xcrun --find swift >/dev/null
-swift test
-swift build -c release
-BIN="$(swift build -c release --show-bin-path)/3DMEDNext"
+# xcrun: un Swift installato con swiftly può non leggere l'SDK di Xcode.
+xcrun swift test
+xcrun swift build -c release
+BIN="$(xcrun swift build -c release --show-bin-path)/3DMEDNext"
 mkdir -p dist
 STAGE="$(mktemp -d "$(pwd)/dist/.stage.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT

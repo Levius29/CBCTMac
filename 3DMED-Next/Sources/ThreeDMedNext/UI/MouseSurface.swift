@@ -46,7 +46,8 @@ struct MouseSurface: NSViewRepresentable {
         override func magnify(with event: NSEvent) { action?(.magnify(event.magnification)) }
         override func scrollWheel(with event: NSEvent) {
             if event.modifierFlags.contains(.command) {
-                action?(.scroll(steps: 0, zoomDelta: event.scrollingDeltaY))
+                // Uno scatto della rotella vale circa 1, contro le decine di punti del trackpad.
+                action?(.scroll(steps: 0, zoomDelta: event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 1 : 10)))
                 return
             }
             // Il trackpad manda tanti piccoli scatti: se ne fa uno ogni 8 punti.

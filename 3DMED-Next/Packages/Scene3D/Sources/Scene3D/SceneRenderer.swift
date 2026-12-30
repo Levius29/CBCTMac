@@ -151,7 +151,9 @@ public final class SceneRenderer {
         let inv=simd_inverse(basis)
         origin=a+(x+y+z)*0.5
         worldToTex=simd_float4x4(columns:(h(f(inv.columns.0),0),h(f(inv.columns.1),0),h(f(inv.columns.2),0),h(f(inv*(origin-a)))))
-        volumeRadius=Float(simd_length(x)+simd_length(y)+simd_length(z))*0.5;radius=volumeRadius
+        // Metà della diagonale più lunga: la sfera che contiene il volume. Con la semisomma dei lati il 3D appariva piccolo.
+        let diagonals:[SIMD3<Double>]=[x+y+z,x+y-z,x-y+z,y+z-x]
+        volumeRadius=Float(diagonals.map{simd_length($0)}.max() ?? 0)*0.5;radius=volumeRadius
         stepMM=Float(v.minimumSpacingMM*0.5);volume=v
     }
     public func setItems(_ items:[SceneItem]) throws {
