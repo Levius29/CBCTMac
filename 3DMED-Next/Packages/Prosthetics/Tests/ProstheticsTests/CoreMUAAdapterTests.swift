@@ -26,15 +26,18 @@ final class CoreMUAAdapterTests: XCTestCase {
     }
     func testBundledCatalog() throws {
         let c=try MUACatalog.bundled().planning
-        XCTAssertEqual(c.items.count,32)
-        XCTAssertEqual(Set(c.items.map(\.id)).count,32)
+        XCTAssertEqual(c.items.count,80)
+        XCTAssertEqual(c.items.filter(\.isSelectable).count,66)
+        XCTAssertEqual(Set(c.items.map(\.id)).count,80)
         let cs=try A.pose(of:implant(),resolve:resolve)
         let items=c.compatible(with:cs)
         XCTAssertEqual(items.count,16)
         XCTAssertTrue(items.allSatisfy {$0.connection.interface=="CS"})
         XCTAssertEqual(Set(items.filter {$0.diameterMM==3.5}.map(\.angleDegrees)),[0])
         XCTAssertEqual(Set(items.filter {$0.angleDegrees==30}.map(\.cuffHeightMM)),[1.5,2.5,3.5])
-        XCTAssertFalse(c.items.contains {$0.cuffHeightMM==0.75})
+        XCTAssertEqual(c.items.filter {$0.cuffHeightMM==0.75 && !$0.isSelectable}.count,6)
+        XCTAssertFalse(c.items.contains {$0.cuffHeightMM==0.75 && $0.isSelectable})
+        XCTAssertThrowsError(try c.axis(for:.init(implantID:cs.id,connection:cs.connection,itemID:"ABT-MUA-5707",index:0),on:cs,indexing:.init()))
         XCTAssertTrue(c.items.filter {$0.connection.interface=="CHC" && $0.angleDegrees>0}.allSatisfy(P.suppressTorque))
     }
     func testActualCorePoseThirtyDegreeCorrection() throws {

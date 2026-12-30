@@ -75,7 +75,9 @@ public struct MUAInspector: View {
         } catch { message = "Impossibile calcolare una proposta." }
     }
     private func title(_ item: MUAPlanning.CatalogItem) -> String {
-        String(format:"%@ · Ø %.1f · %.0f° · H %.2g mm",item.id,item.diameterMM,item.angleDegrees,item.cuffHeightMM)
+        let basic=String(format:"%@ · Ø %.1f · %.0f° · GH %.2g mm",item.id,item.diameterMM,item.angleDegrees,item.cuffHeightMM)
+        if let h=item.longSideHeightMM { return basic + String(format:" · lato lungo %.2g mm",h) }
+        return basic
     }
     public var body: some View {
         ScrollView {
@@ -135,6 +137,17 @@ public struct MUAInspector: View {
         } else {
             Text("Identità implantare non risolta o connessione non supportata.").foregroundStyle(.orange)
         }
+        if let implant=snapshot.implants.first(where:{$0.id==id}),
+           let pose=try? CoreMUAAdapter.pose(of:implant,resolve:resolve) {
+            let blocked=catalog.items.filter{$0.connection==pose.connection && !$0.isSelectable}
+            if !blocked.isEmpty {
+                DisclosureGroup("Referenze non selezionabili (\(blocked.count))") {
+                    ForEach(blocked,id:\.id) { item in
+                        Text(title(item)+" — "+(item.note ?? "Non disponibile")).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
         if let d=current {
             if valid(d), let item=options.first(where:{$0.id==d.selection.itemID}) {
                 if item.angleDegrees > 0 {
@@ -147,7 +160,7 @@ public struct MUAInspector: View {
                             Text(String(format:"%d · %.1f°",i,d.indexing.phaseDegrees+360*Double(i)/Double(d.indexing.count))).tag(i)
                         }
                     }
-                    Text("Esagono: indicizzazione dedotta, non verificata sul componente reale.")
+                    Text("Indicizzazione dedotta dal catalogo della connessione, non verificata sul componente reale.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if case .available(let axis)=CoreMUAAdapter.review(d,in:snapshot,catalog:catalog,resolve:resolve) {

@@ -62,6 +62,14 @@ enum AppImplantCatalog {
                 }
                 if let entry {
                     Text(entry.geometryNote).font(.caption)
+                    if let g=entry.connectionGeometry {
+                        Text("Connessione: "+entry.connection).font(.caption).bold()
+                        if let d=g.diameterMM { Text(String(format:"Ø connessione %.2f mm",d)).font(.caption) }
+                        if let h=g.hexagonMM { Text(String(format:"Esagono %.2f mm",h)).font(.caption) }
+                        if let a=g.coneAngleDegrees { Text(String(format:"Angolo documentato %.1f°",a)).font(.caption) }
+                        if let note=g.angleNote { Text(note).font(.caption) }
+                        if let note=g.indexStatus { Text("Indice: "+note).font(.caption).foregroundStyle(.secondary) }
+                    }
                     if !entry.hasNominalEnvelope {
                         Text("Quote mancanti: " + entry.missingGeometry.joined(separator: ", ")).font(.caption).foregroundStyle(.orange)
                     }

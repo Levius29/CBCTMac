@@ -23,14 +23,18 @@ public enum CoreMUAAdapter {
         guard row.sku == sku, row.diameterMM == implant.diameterMM, row.lengthMM == implant.lengthMM,
               row.diameterMM.isFinite, row.diameterMM > 0, row.lengthMM.isFinite, row.lengthMM > 0
         else { throw Failure.inconsistentIdentity }
-        guard row.manufacturer == "Alpha-Bio Tec.", row.family == "MultiNeO",
-              ["CS","CHC"].contains(row.connection) else { throw Failure.unsupportedConnection }
+        let manufacturer: String
+        if row.manufacturer == "Alpha-Bio Tec.", ["CS","CHC","IH"].contains(row.connection) {
+            manufacturer="Alpha-Bio"
+        } else if row.manufacturer == "Neodent", row.connection == "GM" {
+            manufacturer="Neodent"
+        } else { throw Failure.unsupportedConnection }
         let t=implant.geometry.transform
         guard t.isValid else { throw MUAPlanning.Failure.invalidPose }
         // Rotate a vector without subtracting large translations (precision).
         let rotation=RigidTransform(qx:t.qx,qy:t.qy,qz:t.qz,qw:t.qw)
         func vector(_ p:LPSPoint)->MUAPlanning.Vector { .init(p.x,p.y,p.z) }
-        return try .init(id:implant.id, connection:.init(manufacturer:"Alpha-Bio",interface:row.connection),
+        return try .init(id:implant.id, connection:.init(manufacturer:manufacturer,interface:row.connection),
                          platform:vector(t.translation), apical:vector(rotation.applying(to:.init(0,0,1))),
                          radialZero:vector(rotation.applying(to:.init(1,0,0))))
     }

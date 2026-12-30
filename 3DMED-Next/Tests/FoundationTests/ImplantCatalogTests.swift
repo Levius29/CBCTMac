@@ -5,11 +5,13 @@ import Implants
 final class ImplantCatalogTests: XCTestCase {
     func testBundledCatalogAndSource() throws {
         let c = try ImplantCatalog.bundled()
-        XCTAssertEqual(c.entries.count, 100)
-        XCTAssertEqual(Set(c.entries.map(\.sku)).count, 100)
-        XCTAssertEqual(c.entries.filter { $0.connection == "CS" }.count, 14)
-        XCTAssertEqual(c.entries.filter { $0.connection == "CHC" }.count, 10)
-        XCTAssertEqual(c.entries.filter { $0.connection == "GM" }.count, 76)
+        XCTAssertEqual(c.entries.count, 307)
+        XCTAssertEqual(Set(c.entries.map(\.sku)).count, 307)
+        XCTAssertEqual(c.entries.filter { $0.connection == "CS" }.count, 40)
+        XCTAssertEqual(c.entries.filter { $0.connection == "CHC" }.count, 25)
+        XCTAssertEqual(c.entries.filter { $0.connection == "GM" }.count, 164)
+        XCTAssertEqual(c.entries.filter { $0.family == "MultiNeO NiNA" }.count, 24)
+        XCTAssertThrowsError(try c.entry(sku:"ABT-1000"))
         XCTAssertTrue(c.entries.allSatisfy { !$0.diameter.source.isEmpty && !$0.length.source.isEmpty })
         let a = try c.entry(sku: "ABT-1948")
         XCTAssertEqual(a.diameter.mm, 4.2)
@@ -35,7 +37,7 @@ final class ImplantCatalogTests: XCTestCase {
     func testGeometryAvailability() throws {
         let c = try ImplantCatalog.bundled()
         XCTAssertTrue(try c.nominalEnvelopeEntry(sku: "ABT-1958").hasNominalEnvelope)
-        XCTAssertEqual(c.entries.filter(\.hasNominalEnvelope).count, 24)
+        XCTAssertEqual(c.entries.filter(\.hasNominalEnvelope).count, 140)
         let neo = try c.entry(sku: "NEO-109.1009")
         XCTAssertEqual(neo.diameter.mm, 6)
         XCTAssertEqual(neo.length.mm, 8)

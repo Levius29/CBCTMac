@@ -14,6 +14,13 @@ public struct CatalogMeasure: Codable, Equatable, Sendable {
     }
 }
 
+public struct CatalogConnectionGeometry: Codable, Equatable, Sendable {
+    public let diameterMM, hexagonMM, coneAngleDegrees, depthMM: Double?
+    public let indexPositions: Int?
+    public let indexStatus, angleNote: String?
+    public let source: String
+}
+
 public struct ImplantCatalogEntry: Codable, Equatable, Identifiable, Sendable {
     public var id: String { sku }
     public let sku: String
@@ -27,6 +34,7 @@ public struct ImplantCatalogEntry: Codable, Equatable, Identifiable, Sendable {
     public let coronalOuterDiameter: CatalogMeasure?
     public let apicalOuterDiameter: CatalogMeasure?
     public let dimensions: [String: CatalogMeasure]
+    public let connectionGeometry: CatalogConnectionGeometry?
     public let source: String
     public let geometryNote: String
 
@@ -46,8 +54,8 @@ public struct ImplantCatalogEntry: Codable, Equatable, Identifiable, Sendable {
               diameter.valid, length.valid, dimensions.values.allSatisfy({ $0.valid }),
               [coronalOuterDiameter, apicalOuterDiameter].compactMap({ $0 }).allSatisfy({ $0.valid })
         else { return false }
-        if let coronalOuterDiameter, coronalOuterDiameter.mm > diameter.mm { return false }
-        if let apicalOuterDiameter, apicalOuterDiameter.mm > diameter.mm { return false }
+        // The published coronal diameter can exceed the nominal diameter (e.g. DFI/Spiral).
+        // Do not clamp a documented dimension to the nominal article label.
         if let coronalOuterDiameter, let apicalOuterDiameter,
            apicalOuterDiameter.mm > coronalOuterDiameter.mm { return false }
         return true
