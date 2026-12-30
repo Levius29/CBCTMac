@@ -64,6 +64,16 @@ public struct VolumeGrid: Sendable {
         self.width=width; self.height=height; self.depth=depth; self.spacing=spacing; self.origin=origin; self.u=a; self.v=corrected; self.n=c; self.values=values; self.intensityRange=range
     }
     private func point(_ x:Double,_ y:Double,_ z:Double)->LPSPoint { origin+u*(x*spacing.x)+v*(y*spacing.y)+n*(z*spacing.z) }
+    /// Contrasto di partenza in GV: taglia lo 0,5% di voxel più scuri e più chiari,
+    /// così un solo artefatto metallico non appiattisce tutto il resto.
+    public func suggestedWindow() -> (center: Double, width: Double) {
+        let step = max(1, values.count / 200_000)
+        let sample = stride(from: 0, to: values.count, by: step).map { values[$0] }.sorted()
+        guard let first = sample.first, let last = sample.last else { return (0, 1) }
+        let low = Double(sample.count > 200 ? sample[sample.count / 200] : first)
+        let high = Double(sample.count > 200 ? sample[sample.count - 1 - sample.count / 200] : last)
+        return ((low + high) / 2, max(1, high - low))
+    }
     public var centerMM:LPSPoint { point(Double(width-1)/2,Double(height-1)/2,Double(depth-1)/2) }
     public var boundsCornersMM:[LPSPoint] { [-0.5,Double(width)-0.5].flatMap { x in [-0.5,Double(height)-0.5].flatMap { y in [-0.5,Double(depth)-0.5].map { z in point(x,y,z) } } } }
     public var minimumSpacingMM:Double { min(spacing.x,spacing.y,spacing.z) }

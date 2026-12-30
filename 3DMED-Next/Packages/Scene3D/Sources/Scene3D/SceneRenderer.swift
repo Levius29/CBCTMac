@@ -43,16 +43,17 @@ public struct SceneItem: Equatable {
         self.geometry=geometry; self.color=color;self.material=material
     }
     public static func items(in c: Case) -> [Self] {
-        let titanium=SIMD4<Float>(0.35,0.65,0.85,1), ivory=SIMD4<Float>(0.93,0.88,0.74,1), stale=SIMD4<Float>(1,0.35,0.12,1)
+        let titanium=SIMD4<Float>(0.74,0.75,0.78,1), ivory=SIMD4<Float>(0.93,0.88,0.74,1), stale=SIMD4<Float>(1,0.35,0.12,1)
+        let violet=SIMD4<Float>(0.72,0.42,1,1)
         var result:[Self]=[]
         result += c.implants.map{Self($0.geometry,color:titanium)}
         result += c.teeth.map{Self($0.geometry,color:ivory)}
         result += c.muas.map{Self($0.geometry,color:$0.state == .current ? titanium:stale)}
         result += c.bars.map{Self($0.geometry,color:$0.state == .current ? titanium:stale)}
-        result += c.guides.map{Self($0.geometry,color:$0.state == .current ? SIMD4<Float>(0.3,0.8,0.6,1):stale)}
+        result += c.guides.map{Self($0.geometry,color:$0.state == .current ? SIMD4<Float>(0.92,0.93,0.9,1):stale)}
         result += c.scans.map{Self($0.geometry,color:ivory)}
-        result += c.segmentedStructures.map{Self($0.geometry,color:$0.label == .nerve ? SIMD4<Float>(1,0.3,0.2,1):ivory)}
-        result += c.nerves.map{Self($0.geometry,color:.init(1,0.3,0.2,1))}
+        result += c.segmentedStructures.map{Self($0.geometry,color:$0.label == .nerve ? violet:ivory)}
+        result += c.nerves.map{Self($0.geometry,color:violet)}
         return result
     }
 }

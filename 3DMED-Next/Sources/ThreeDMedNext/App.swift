@@ -19,7 +19,10 @@ enum FacePickMode: String, CaseIterable {
     @Published var error: String?
     @Published var focusLPS: LPSPoint?
     @Published var selectedObject: UUID?
-    @Published private(set) var loading = false
+    @Published var loading = false
+    /// Avanzamento della lettura in corso; `importTicket` scarta il risultato di una lettura annullata.
+    @Published var loadingStatus: String?
+    var importTicket = UUID()
     private var images: [UUID:DICOMImporter.Result] = [:]
     @Published private(set) var faceAssets: [UUID:FaceAsset] = [:]
     @Published var muaDrafts: [CoreMUAAdapter.Draft] = []
@@ -162,15 +165,11 @@ enum FacePickMode: String, CaseIterable {
     }
     var exam: DICOMImporter.Result? { store.value.volume.flatMap { images[$0.id] } }
     func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();generalReceipts.removeAll();setRegistrationScene(nil);resetFacePresentation();focusLPS=nil;selectedObject=nil }
-    func importDICOM() {
-        guard !loading,exam == nil else{return}
-        let panel=NSOpenPanel();panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=true
-        guard panel.runModal() == .OK else{return};let urls=panel.urls;loading=true
-        Task { do {
-            let result=try await Task.detached(priority:.userInitiated){try DICOMImporter.load(files:urls)}.value
-            let volume=Volume(name:"CBCT (sessione)");images[volume.id]=result
-            do {try store.edit { $0.volume=volume };focusLPS=result.grid.centerMM;selectedObject=nil}catch{images.removeValue(forKey:volume.id);throw error}
-        } catch {self.error=error.localizedDescription};loading=false }
+    /// Mette in caso la TAC appena letta. I voxel restano in memoria per la sessione.
+    func adopt(_ result: DICOMImporter.Result) {
+        let volume=Volume(name:"CBCT (sessione)");images[volume.id]=result
+        do {try store.edit { $0.volume=volume };focusLPS=result.grid.centerMM;selectedObject=nil}
+        catch{images.removeValue(forKey:volume.id);self.error=error.localizedDescription}
     }
     func setArch(_ points:[LPSPoint]) {
         do { let old=store.value.archCurves.first; let curve=ArchCurve(geometry:old.map{Object3D(id:$0.id)} ?? .init(),points:points); _=try PreparedArch(curve);try store.edit{$0.archCurves=[curve]} }catch{self.error=error.localizedDescription}
@@ -236,10 +235,12 @@ enum FacePickMode: String, CaseIterable {
 @main @MainActor struct ThreeDMedNextApp: App {
     @StateObject private var workspace = Workspace()
     var body: some Scene {
-        Window("3DMED Next", id: "main") { WorkspaceView(workspace: workspace).frame(minWidth: 850, minHeight: 540) }
+        Window("3DMED Next", id: "main") { StudioView(workspace: workspace).frame(minWidth: 1100, minHeight: 700) }
             .commands {
                 CommandGroup(replacing: .newItem) {
-                    Button("Nuovo caso") { workspace.newCase() }.keyboardShortcut("n")
+                    Button("Nuovo caso") { workspace.requestNewCase() }.keyboardShortcut("n")
+                    Button("Apri TAC…") { workspace.importDICOM() }.keyboardShortcut("o", modifiers: [.command, .shift])
+                        .disabled(workspace.loading || workspace.exam != nil)
                     Button("Apri caso…") { workspace.open() }.keyboardShortcut("o")
                     Button("Salva caso…") { workspace.save() }.keyboardShortcut("s")
                 }
@@ -251,81 +252,10 @@ enum FacePickMode: String, CaseIterable {
     }
 }
 
-private enum WorkspaceTab: String, CaseIterable, Identifiable {
-    case exam = "Esame", teeth = "Denti", implants = "Impianti", mua = "MUA", bar = "Barra", guide = "Dima"
-    var id: String { rawValue }
-}
-private struct WorkspaceView: View {
-    @ObservedObject var workspace: Workspace
-    @State private var selection: WorkspaceTab = .exam
-    @State private var generalRegistration = false
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("3DMED Next").font(.headline)
-                Spacer(); Text("SOLO LOCALE · PROTOTIPO").font(.caption).foregroundStyle(.secondary)
-            }.padding()
-            Picker("Sezione", selection: $selection) { ForEach(WorkspaceTab.allCases) { Text($0.rawValue).tag($0) } }
-                .pickerStyle(.segmented).padding(.horizontal).padding(.bottom)
-                .onChange(of: selection) { _,tab in
-                    if tab != .exam {
-                        workspace.setRegistrationScene(nil)
-                        if workspace.facePickMode != .combined { workspace.selectPickMode(.combined) }
-                    }
-                    if tab != .mua { workspace.muaPreviewItems=[] }
-                    workspace.designPreviewItems=[]
-                }
-            Divider()
-            HSplitView {
-                VStack(spacing:0) {
-                    if (selection == .exam || selection == .implants || selection == .teeth) && workspace.registrationScene == nil { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
-                    ScenePanel(workspace:workspace,showMUA:selection == .mua,showDesign:selection == .bar || selection == .guide || selection == .teeth).frame(minHeight:220)
-                }.frame(minWidth:480)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text(selection.rawValue).font(.title2.bold())
-                        panel
-                        Spacer()
-                    }.padding().frame(maxWidth: .infinity, alignment: .leading)
-                }.frame(minWidth: 280, idealWidth: 320)
-            }
-        }.alert("Operazione non riuscita", isPresented: Binding(get: { workspace.error != nil }, set: { if !$0 { workspace.error = nil } })) { Button("OK") { workspace.error = nil } } message: { Text(workspace.error ?? "") }
-    }
-    @ViewBuilder private var panel: some View {
-        let c = workspace.store.value
-        switch selection {
-        case .exam:
-            TextField("Nome caso", text: Binding(get: { workspace.store.value.name }, set: { name in workspace.edit { $0.name = name } }))
-            Text(c.volume?.name ?? "Nessun volume caricato")
-            Text("DICOM in memoria: \(workspace.exam == nil ? "non disponibile" : "disponibile")").foregroundStyle(.secondary)
-            if workspace.exam == nil {Button("Importa / ricarica TAC…"){workspace.importDICOM()}.disabled(workspace.loading)}
-            Divider()
-            Toggle("Registrazione generale ICP",isOn:$generalRegistration)
-                .onChange(of:generalRegistration) { _,active in
-                    workspace.setRegistrationScene(nil)
-                    if active { workspace.selectPickMode(.combined) }
-                }
-            if generalRegistration { RegistrationIntegrationPanel(workspace:workspace).id(c.id) }
-            else { FaceExamControls(workspace:workspace).id(c.id) }
-        case .teeth:
-            Text("Denti: \(c.teeth.count) · Segmenti: \(c.segmentedStructures.count)")
-            SegmentationIntegrationPanel(workspace:workspace).id(c.id)
-        case .implants:
-            ImplantPanel(workspace: workspace)
-        case .mua:
-            Text("MUA: \(c.muas.count) · Da rifare: \(c.muas.filter { $0.state == .needsRebuild }.count)")
-            MUAIntegrationPanel(workspace:workspace)
-        case .bar:
-            Text("Barre: \(c.bars.count) · Da rifare: \(c.bars.filter { $0.state == .needsRebuild }.count)")
-            BarIntegrationPanel(workspace:workspace).id(c.id)
-        case .guide:
-            Text("Dime: \(c.guides.count) · Da rifare: \(c.guides.filter { $0.state == .needsRebuild }.count)")
-            GuideIntegrationPanel(workspace:workspace).id(c.id)
-        }
-    }
-}
-@MainActor private struct ScenePanel: View {
+@MainActor struct ScenePanel: View {
     @ObservedObject var workspace:Workspace
+    /// Nel riquadro piccolo restano solo le viste preimpostate.
+    var compact = false
     let showMUA: Bool
     let showDesign: Bool
     @State private var displayVolume:SceneVolume?
@@ -339,6 +269,9 @@ private struct WorkspaceView: View {
     @State private var reverse=false
     @State private var clipOffset=0.0
     @State private var loadError:String?
+    init(workspace:Workspace,compact:Bool = false,showMUA:Bool,showDesign:Bool) {
+        self.workspace=workspace;self.compact=compact;self.showMUA=showMUA;self.showDesign=showDesign
+    }
     private var clip:SceneClip? {
         guard clipping,let center=workspace.exam?.grid.centerMM else{return nil}
         let sign=reverse ? -1.0:1.0
@@ -355,6 +288,13 @@ private struct WorkspaceView: View {
     }
     var body:some View {
         VStack(spacing:6) {
+            if compact {
+                HStack {
+                    Picker("Vista 3D",selection:$preset){ForEach(ScenePreset.allCases,id:\.self){Text($0.rawValue).tag($0)}}.onChange(of:preset){_ in revision+=1}
+                    Button("Ripristina vista"){revision+=1}
+                }.font(.caption)
+            }
+            if !compact {
             HStack {
                 Picker("Vista 3D",selection:$preset){ForEach(ScenePreset.allCases,id:\.self){Text($0.rawValue).tag($0)}}.onChange(of:preset){_ in revision+=1}
                 Button("Ripristina vista"){revision+=1}
@@ -372,6 +312,7 @@ private struct WorkspaceView: View {
                 Spacer()
                 if let p=workspace.focusLPS {Text(String(format:"LPS %.1f / %.1f / %.1f mm",p.x,p.y,p.z)).monospacedDigit()}
             }.font(.caption)
+            }
             let registration=workspace.registrationScene
             let muaOverlay=showMUA && !workspace.muaPreviewItems.isEmpty && registration == nil
             let designOverlay=showDesign && !workspace.designPreviewItems.isEmpty && registration == nil
