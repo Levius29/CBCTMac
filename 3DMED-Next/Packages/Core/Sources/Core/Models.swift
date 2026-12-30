@@ -94,6 +94,32 @@ public struct Scan: SpatialObject {
         self.kind=kind;self.referenceScanID=referenceScanID
     }
 }
+/// What a scan was registered against. Every registered pose is local mm -> patient LPS.
+public enum RegistrationTarget: String, Codable, Sendable { case volume, surface, scan }
+/// A confirmed rigid registration of one scan: provenance and measured residuals, never a clinical
+/// validation. The pose itself lives only in the scan. Optional in schema 1.
+/// `id` is a revision: a new fit is a new record, so a stale one cannot be relabelled as current.
+public struct ScanRegistration: Codable, Equatable, Identifiable, Sendable {
+    public let id: UUID
+    public let scanID, volumeID: UUID
+    public let target: RegistrationTarget
+    /// Tooth or segmented structure for `.surface`, scan for `.scan`, nil for `.volume`.
+    public let targetID: UUID?
+    public let rmsMM, medianMM, p95MM, maxMM: Double
+    /// Measured fraction (0...1) of the selected scan region that had a valid counterpart.
+    public let overlap: Double
+    public let sampleCount: Int
+    public internal(set) var state: BuildState
+    public init(scanID: UUID, volumeID: UUID, target: RegistrationTarget, targetID: UUID? = nil,
+                rmsMM: Double, medianMM: Double, p95MM: Double, maxMM: Double, overlap: Double, sampleCount: Int) {
+        id=UUID();self.scanID=scanID;self.volumeID=volumeID;self.target=target;self.targetID=targetID
+        self.rmsMM=rmsMM;self.medianMM=medianMM;self.p95MM=p95MM;self.maxMM=maxMM
+        self.overlap=overlap;self.sampleCount=sampleCount;state = .current
+    }
+    var hasValidMetrics: Bool {
+        [rmsMM,medianMM,p95MM,maxMM].allSatisfy { $0.isFinite && $0 >= 0 } && overlap.isFinite && (0...1).contains(overlap) && sampleCount > 0
+    }
+}
 public struct SegmentedStructure: SpatialObject {
     public var geometry: Object3D
     public var label: StructureLabel
