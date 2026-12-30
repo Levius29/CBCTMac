@@ -19,6 +19,7 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
     public var muas: [MUA] = []
     public var bars: [Bar] = []
     public var scans: [Scan] = []
+    public var faceAlignment: FaceAlignment?
     public var segmentedStructures: [SegmentedStructure] = []
     public var guides: [Guide] = []
     public init(id: UUID = UUID(), name: String = "Nuovo caso") { self.id=id; self.name=name; self.schemaVersion=Self.currentVersion }
@@ -35,6 +36,14 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
         for path in [volume?.localAsset].compactMap({$0}) + scans.compactMap(\.localAsset) {
             guard !path.isEmpty, path != ".", path != "..", !path.contains("/"), !path.contains("\\"), !path.contains(":"), !path.contains("\0") else { throw CaseError.invalid("Riferimento asset non locale") }
         }
+        if let a=faceAlignment {
+            guard volume?.id == a.volumeID, a.faceID != a.intraoralID,
+                  scans.contains(where: { $0.id == a.faceID && $0.kind == .facial }),
+                  scans.contains(where: { $0.id == a.intraoralID && $0.kind == .intraoral }),
+                  [a.oralRMSMM,a.faceRMSMM].allSatisfy({ $0.isFinite && $0 >= 0 }) else {
+                throw CaseError.invalid("Registrazione facciale non valida")
+            }
+        }
         let implantsByID = Set(implants.map(\.id)); let validMUAs = Set(muas.filter { $0.state == .current }.map(\.id))
         for m in muas where m.state == .current { guard implantsByID.contains(m.implantID) else { throw CaseError.invalid("MUA senza impianto") } }
         for b in bars { guard Set(b.muaIDs).count == b.muaIDs.count else { throw CaseError.invalid("MUA duplicato nella barra") }; if b.state == .current { guard !b.muaIDs.isEmpty, Set(b.muaIDs).isSubset(of: validMUAs) else { throw CaseError.invalid("Barra con MUA non validi") } } }
@@ -43,7 +52,7 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
     /// Central export gate. No exporter may bypass it.
     func exportMesh(for id: UUID) throws -> Mesh {
         try validate()
-        let candidates: [(Object3D, Bool)] = implants.map { ($0.geometry, true) } + muas.map { ($0.geometry, $0.state == .current) } + bars.map { ($0.geometry, $0.state == .current) } + guides.map { ($0.geometry, $0.state == .current) } + teeth.map { ($0.geometry, true) } + segmentedStructures.map { ($0.geometry, true) } + scans.map { ($0.geometry, true) } + nerves.map { ($0.geometry, true) } + archCurves.map { ($0.geometry, true) }
+        let candidates: [(Object3D, Bool)] = implants.map { ($0.geometry, true) } + muas.map { ($0.geometry, $0.state == .current) } + bars.map { ($0.geometry, $0.state == .current) } + guides.map { ($0.geometry, $0.state == .current) } + teeth.map { ($0.geometry, true) } + segmentedStructures.map { ($0.geometry, true) } + scans.map { scan in (scan.geometry, scan.kind == nil || (scan.kind == .facial && faceAlignment?.faceID == scan.id) || (scan.kind == .intraoral && faceAlignment?.intraoralID == scan.id) || (scan.kind == .dentalProposal && faceAlignment != nil && faceAlignment?.intraoralID == scan.referenceScanID && scans.contains(where: { $0.id == scan.referenceScanID && $0.geometry.transform == scan.geometry.transform }))) } + nerves.map { ($0.geometry, true) } + archCurves.map { ($0.geometry, true) }
         guard let (object, ready) = candidates.first(where: { $0.0.id == id }), ready, let mesh = object.mesh, !mesh.triangles.isEmpty else { throw CaseError.exportBlocked(id) }
         return Mesh(vertices: mesh.vertices.map { object.transform.applying(to: $0) }, triangles: mesh.triangles)
     }
