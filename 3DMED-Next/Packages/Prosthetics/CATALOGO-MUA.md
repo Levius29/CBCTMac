@@ -1,6 +1,6 @@
 # MUA — Alpha-Bio Tec., catalogo di riferimento locale
 
-Il file originale impianti_mua.json non è presente nel commit di partenza. Questa trascrizione autonoma contiene 32 REF Alpha Arch, separati per CS e CHC. Fonte: catalogo Alpha-Bio Tec. 2026, tabella reference number chart, https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46; riscontro anche in https://alphaimplant.hu/wp-content/uploads/2026/10/Alpha_Bio_Tec_2026_compressed_web.pdf#page=64. Tabelle testuali recuperate, rendering PDF non disponibile: controllo visivo sul PDF ancora necessario. Nessuna quota interpolata.
+Il file impianti_mua.json ora è in `3DMED-Next/Dati/`: le 32 REF di questa trascrizione coincidono per piattaforma, altezza, angolo e connessione. Questa trascrizione autonoma contiene 32 REF Alpha Arch, separati per CS e CHC. Fonte: catalogo Alpha-Bio Tec. 2026, tabella reference number chart, https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46; riscontro anche in https://alphaimplant.hu/wp-content/uploads/2026/10/Alpha_Bio_Tec_2026_compressed_web.pdf#page=64. Tabelle testuali recuperate, rendering PDF non disponibile: controllo visivo sul PDF ancora necessario. Nessuna quota interpolata.
 
 - Diametro protesico 4.8: dritto, altezze 1.5/2.5/3.5/4.5/5.5; 17 e 30 gradi, altezze 1.5/2.5/3.5.
 - Diametro protesico 3.5: solo dritto, altezze 1.5/2.5/3.5/4.5/5.5.
