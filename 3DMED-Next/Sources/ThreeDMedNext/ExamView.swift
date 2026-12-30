@@ -10,7 +10,6 @@ import Imaging
     private enum Mode: String, CaseIterable { case axial="Assiale", coronal="Coronale", sagittal="Sagittale", oblique="Obliqua", panorex="Panorex", cross="Trasversale" }
     @State private var mode:Mode = .axial
     @State private var center = LPSPoint.zero
-    @State private var offset = 0.0
     @State private var angle = 0.0
     @State private var wlCenter = 0.0
     @State private var wlWidth = 1.0
@@ -41,7 +40,7 @@ import Imaging
                     if mode == .cross { HStack { Text("Posizione arcata"); Slider(value:$arcPosition,in:0...1) } }
                     else { HStack { Text("Spessore MIP"); Slider(value:$thickness,in:0...10); Text(String(format:"%.1f mm",thickness)) } }
                 } else {
-                    HStack { Text("Sezione"); Slider(value:$offset,in:offsetRange(result.grid)); Text(String(format:"%.1f mm",offset)); if mode == .oblique { Text("Inclinazione"); Slider(value:$angle,in:-80...80) } }
+                    HStack { Text("Sezione"); Slider(value:sectionOffset(result.grid),in:offsetRange(result.grid)); Text(String(format:"%.1f mm",sectionOffset(result.grid).wrappedValue)); if mode == .oblique { Text("Inclinazione"); Slider(value:$angle,in:-80...80) } }
                 }
                 if let image {
                     GeometryReader { geo in
@@ -54,6 +53,17 @@ import Imaging
                                         guard let plane else{return};let points=drawing ? draft:measured
                                         for (i,p) in points.enumerated(){ let q=screen(p,plane:plane,size:im.size);if i==0{path.move(to:q)}else{path.addLine(to:q)};path.addEllipse(in:CGRect(x:q.x-2,y:q.y-2,width:4,height:4));path.move(to:q) }
                                     }.stroke(.yellow,lineWidth:1.5)
+                                    if let plane,let p=workspace.focusLPS {
+                                        let n=plane.normal
+                                        let distance=abs((p.x-plane.centerMM.x)*n.x+(p.y-plane.centerMM.y)*n.y+(p.z-plane.centerMM.z)*n.z)
+                                        if distance < (workspace.exam?.grid.minimumSpacingMM ?? 1)*0.5 {
+                                            let q=screen(p,plane:plane,size:im.size)
+                                            Path { path in
+                                                path.move(to:CGPoint(x:q.x-8,y:q.y));path.addLine(to:CGPoint(x:q.x+8,y:q.y))
+                                                path.move(to:CGPoint(x:q.x,y:q.y-8));path.addLine(to:CGPoint(x:q.x,y:q.y+8))
+                                            }.stroke(.green,lineWidth:1.5)
+                                        }
+                                    }
                                 }.allowsHitTesting(false) }
                                 .gesture(DragGesture(minimumDistance:0).onEnded { v in pick(u:v.location.x/w,v:v.location.y/h) })
                             if let labels { VStack { Text(labels.top);Spacer();Text(labels.bottom) }.padding(4);HStack {Text(labels.left);Spacer();Text(labels.right)}.padding(4) }
@@ -75,18 +85,34 @@ import Imaging
         }.padding()
         .onChange(of:workspace.store.value.volume?.id) { _ in reset() }
         .onChange(of:activeCurve) { _ in prepare();refresh() }
-        .onChange(of:mode) { _ in offset=0;measured=[];measure=false;refresh() }
-        .onChange(of:offset) { _ in measured=[];refresh() }.onChange(of:angle) { _ in measured=[];refresh() }
+        .onChange(of:mode) { _ in measured=[];measure=false;refresh() }
+        .onChange(of:workspace.focusLPS) { _ in if !drawing && !measure {refresh()} }.onChange(of:angle) { _ in measured=[];refresh() }
         .onChange(of:wlCenter) { _ in refresh() }.onChange(of:wlWidth) { _ in refresh() }
         .onChange(of:arcPosition) { _ in measured=[];refresh() }.onChange(of:thickness) { _ in refresh() }
         .onAppear { reset() }
     }
     private func levelRange(_ g:VolumeGrid)->ClosedRange<Double> {let r=g.intensityRange;return Double(r.lowerBound)...max(Double(r.lowerBound)+1,Double(r.upperBound))}
     private func offsetRange(_ g:VolumeGrid)->ClosedRange<Double> {let d=g.boundsCornersMM.compactMap{Measurements.distanceMM(center,$0)}.max() ?? 1;return -max(1,d)...max(1,d)}
-    private func reset() { image=nil;measured=[];draft=[];drawing=false;offset=0; if let g=workspace.exam?.grid { center=g.centerMM;let r=levelRange(g);wlCenter=(r.lowerBound+r.upperBound)/2;wlWidth=max(1,r.upperBound-r.lowerBound) };prepare();refresh() }
+    private func sectionOffset(_ grid:VolumeGrid)->Binding<Double> {
+        let n:LPSPoint
+        switch mode {
+        case .axial:n = .init(0,0,1)
+        case .coronal:n = .init(0,1,0)
+        case .sagittal:n = .init(-1,0,0)
+        default:let a=angle*Double.pi/180;n = .init(0,cos(a),sin(a))
+        }
+        let base=grid.centerMM
+        func value(_ p:LPSPoint)->Double {(p.x-base.x)*n.x+(p.y-base.y)*n.y+(p.z-base.z)*n.z}
+        return Binding(get:{value(workspace.focusLPS ?? base)},set:{ v in
+            let p=workspace.focusLPS ?? base, delta=v-value(p)
+            workspace.focusLPS = .init(p.x+delta*n.x,p.y+delta*n.y,p.z+delta*n.z)
+            measured=[];refresh()
+        })
+    }
+    private func reset() { image=nil;measured=[];draft=[];drawing=false; if let g=workspace.exam?.grid { center=g.centerMM;if workspace.focusLPS == nil {workspace.focusLPS=center};let r=levelRange(g);wlCenter=(r.lowerBound+r.upperBound)/2;wlWidth=max(1,r.upperBound-r.lowerBound) };prepare();refresh() }
     private func prepare() { prepared=activeCurve.flatMap{try? PreparedArch($0)} }
     private func screen(_ p:LPSPoint,plane:Plane,size:CGSize)->CGPoint {let dx=p.x-plane.centerMM.x,dy=p.y-plane.centerMM.y,dz=p.z-plane.centerMM.z;let a=plane.rightAxis,b=plane.downAxis;return CGPoint(x:(0.5+(dx*a.x+dy*a.y+dz*a.z)/plane.widthMM)*size.width,y:(0.5+(dx*b.x+dy*b.y+dz*b.z)/plane.heightMM)*size.height)}
-    private func pick(u:Double,v:Double) {guard let plane,u>=0,u<=1,v>=0,v<=1 else{return};let p=plane.point(u:u,v:v);guard workspace.exam?.grid.interpolated(at:p) != nil else{return};if drawing && mode == .axial {draft.append(p)}else if measure {if measured.count==2 {measured=[]};measured.append(p)} }
+    private func pick(u:Double,v:Double) {guard let plane,u>=0,u<=1,v>=0,v<=1 else{return};let p=plane.point(u:u,v:v);guard workspace.exam?.grid.interpolated(at:p) != nil else{return};if drawing && mode == .axial {draft.append(p)}else if measure {if measured.count==2 {measured=[]};measured.append(p)} else {workspace.focusLPS=p} }
     private func refresh() {
         guard let result=workspace.exam else{image=nil;return};let g=result.grid
         do {
@@ -98,7 +124,7 @@ import Imaging
                 else {let base:Plane
                     if mode == .oblique {let r=angle*Double.pi/180;base=try Plane(centerMM:center,rightAxis:.init(1,0,0),downAxis:.init(0,sin(r),-cos(r)),widthMM:1,heightMM:1)}
                     else {let a:AnatomicalView = mode == .axial ? .axial:(mode == .coronal ? .coronal:.sagittal);base=try Plane(a,through:center,widthMM:1,heightMM:1)}
-                    let n=base.normal,c=LPSPoint(center.x+n.x*offset,center.y+n.y*offset,center.z+n.z*offset);p=try Plane(centerMM:c,rightAxis:base.rightAxis,downAxis:base.downAxis,widthMM:1,heightMM:1).fitted(to:g)
+                    let c=workspace.focusLPS ?? center;p=try Plane(centerMM:c,rightAxis:base.rightAxis,downAxis:base.downAxis,widthMM:1,heightMM:1).fitted(to:g)
                 }
                 plane=p;labels=p.labels;aspect=p.widthMM/p.heightMM;let w=max(1,min(320,Int(320*min(1,aspect)))),h=max(1,min(320,Int(320/min(max(aspect,1),320))));rec=try Reconstruction.slice(g,plane:p,width:w,height:h)
             }
