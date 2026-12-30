@@ -1,0 +1,31 @@
+# Stato di consolidamento — 30 dicembre 2026
+
+Prototipo di sviluppo, non per uso clinico o fabbricazione. Base 10c96ba564ddc231654a73afa4a0414a53e663a4. I branch sorgenti restano disponibili; il merge conserva la cronologia.
+
+| Branch sorgente | Commit incorporato |
+|---|---|
+| codex/next-implants-sections | `31702caccd2709ebbf1ac97be381a082f5366736` |
+| codex/next-registration | `83456a931aac001ca8ce64fcbcc4eb8587bea758` |
+| codex/3dmed-next-prosthetics-mua | `10e40cc7c10086c71992c336bd7893dce7307a43` |
+| feature/facescan | `b4c7901bd579b5827ad7a3e62e0d944ab051751d` |
+| feature/guide | `5a101fd2ca8bf9ff16b2698a169ea76cba28868a` |
+| feature/prosthetics-bar | `9470cb237734597c2171d8769ad2c38cea82dc5f` |
+| feature/segmentation | `c6c7e873433cb846f5a814c7b45ed3a15f857bec` |
+| integration/3dmed-next | `9feb0ad5a1b3aa9a5f5bef1aaed08c494d29ea68` |
+
+## Risoluzione
+- App.swift: combinati controlli facciali, viewport e persistenza asset con pannello implantare e mutation boundary condiviso. Build macOS ancora da verificare.
+- Manifest Prosthetics unificato: risorse MUA, test MUA e test barra.
+- Contratto aggiornato per FaceScan e per i campi opzionali schema 1 già introdotti dal relativo branch.
+- Directory canonica: 3DMED-Next. La directory storica senza trattino non viene modificata né usata per la build.
+- Integrazione significa qui consolidamento del sorgente, non verifica del funzionamento clinico o completamento UI.
+
+## Gate ancora aperti
+- Suite completa Swift dei singoli package e della radice; compilazione, firma, sandbox, GPU e avvio su macOS.
+- Persistenza volumi e NIfTI, adattamento UI segmentazione/registrazione/FaceScan, runtime e pesi AI offline, verifica delle dipendenze e licenze.
+- Selezione MUA persistente, quote e geometria reale, piattaforme protesiche; UI barra e dima, invalidazione persistente di tutti i parametri.
+- Overlay sezionali impianti, scene texture, verifica delle pose e distanze; benchmark e collaudo sintetico integrato.
+- I test dichiarati nei README dei moduli si riferiscono alle rispettive revisioni; nessun esito integrato è dichiarato qui.
+
+## Verifica riproducibile
+Da 3DMED-Next: `swift test`, poi `for module in Implants Prosthetics Registration Guide Segmentation FaceScan; do swift test --package-path "Packages/$module" || exit 1; done`. Su macOS: `bash Scripts/build-mac.sh`; benchmark Metal secondo Packages/Scene3D/README.md. Usare esclusivamente fixture sintetiche.

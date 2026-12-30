@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+  ],
+  "pending": [
+    "Original impianti_mua.json unavailable; reconcile upon receipt.",
+    "0.75 mm straight REF 5707/5727/5607/5627 listed with availability in 2027; excluded pending confirmation of availability.",
+    "Manufacturer CAD and exact indexing phase unverified. No torque values included."
+  ],
+  "items": [
+    {
+      "id": "ABT-MUA-5701",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5701; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5702",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5702; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5703",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5703; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5704",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5704; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5705",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5705; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5721",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5721; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5722",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5722; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5723",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5723; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5724",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5724; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5725",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5725; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5601",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5601; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5602",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5602; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5603",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5603; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5604",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5604; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5605",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5605; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5621",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5621; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5622",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5622; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5623",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5623; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5624",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5624; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5625",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5625; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5661",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5661; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5662",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5662; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5663",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5663; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5681",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5681; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5682",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5682; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5683",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5683; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5761",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 30,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5761; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5762",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 30,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5762; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5763",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 30,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5763; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5781",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 30,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5781; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5782",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 30,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5782; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    },
+    {
+      "id": "ABT-MUA-5783",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 30,
+      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5783; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    }
+  ]
+}

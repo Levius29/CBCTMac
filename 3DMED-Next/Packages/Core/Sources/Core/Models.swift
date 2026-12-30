@@ -69,14 +69,29 @@ public struct Bar: SpatialObject {
         self.state = state
     }
 }
+public enum ScanKind: String, Codable, Sendable { case facial, intraoral, dentalProposal }
+/// A confirmed registration, not a clinical validation. Optional in schema 1.
+public struct FaceAlignment: Codable, Equatable, Sendable {
+    public let revision: UUID
+    public let faceID, intraoralID, volumeID: UUID
+    public let oralRMSMM, faceRMSMM: Double
+    public init(faceID: UUID, intraoralID: UUID, volumeID: UUID, oralRMSMM: Double, faceRMSMM: Double) {
+        revision=UUID();self.faceID=faceID;self.intraoralID=intraoralID;self.volumeID=volumeID
+        self.oralRMSMM=oralRMSMM;self.faceRMSMM=faceRMSMM
+    }
+}
 public struct Scan: SpatialObject {
     public var geometry: Object3D
     public var name: String
     public var localAsset: String?
-    public init(geometry: Object3D = .init(), name: String = "Scan", localAsset: String? = nil) {
+    public var kind: ScanKind?
+    public var referenceScanID: UUID?
+    public init(geometry: Object3D = .init(), name: String = "Scan", localAsset: String? = nil,
+                kind: ScanKind? = nil, referenceScanID: UUID? = nil) {
         self.geometry = geometry
         self.name = name
         self.localAsset = localAsset
+        self.kind=kind;self.referenceScanID=referenceScanID
     }
 }
 public struct SegmentedStructure: SpatialObject {
