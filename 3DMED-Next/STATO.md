@@ -31,3 +31,8 @@ Prototipo di sviluppo, non per uso clinico o fabbricazione. Base 10c96ba564ddc23
 Da 3DMED-Next: `swift test`, poi `for module in Implants Prosthetics Registration Guide Segmentation FaceScan; do swift test --package-path "Packages/$module" || exit 1; done`. Su macOS: `bash Scripts/build-mac.sh`; benchmark Metal secondo Packages/Scene3D/README.md. Usare esclusivamente fixture sintetiche.
 
 Follow-up FaceScan: picking, percorso opaco e reset draft del nuovo caso; mantenuto il pannello implantare. Collaudo nativo aperto.
+
+## Integrazione applicativa MUA — 30 dicembre 2026
+- PR #7: dati originali in Dati/impianti_mua.json incorporati. PR #9: aggiornamento cataloghi separato, in bozza in attesa di collaudo; non duplicare né sovrascrivere.
+- Scheda MUA collegata al CaseStore tramite resolver commerciale dell'app, con bozze temporanee per caso, selezione REF e calcolo divergenza; cataloghi locali inclusi nello script bundle. Bozze escluse da persistenza ed export. La scheda non genera componenti reali, non abilita la barra e non visualizza ancora i glyph MUA in Scene3D.
+- Test MUAAppFlowTests aggiunto; suite nativa non eseguita.
