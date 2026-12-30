@@ -113,3 +113,16 @@ pesi originali e volume sintetico, verifica annullamento dei figli,
 orientamento MPR/3D e benchmark RAM/tempo su volume grande. I test
 sintetici non dimostrano l'accuratezza clinica. Nessun dato clinico
 nel repository o nelle fixture.
+
+### Esito verifica di sviluppo
+
+- Compilazione Swift 6.2.1 su Linux x86_64 (modalità pacchetto Swift 5.9):
+  3 test XCTest superati, 0 fallimenti, incluso annullamento di un processo
+  sintetico, modifica della mesh con identità invariata e undo/redo CaseStore.
+- Python: py_compile superato; 2 test geometrici con NumPy/scikit-image
+  superati (pennello anisotropo e coordinate mesh in mm). Il terzo test
+  NIfTI richiede nibabel, non disponibile nell'ambiente di verifica.
+- I file sorgente e test usati nella verifica Linux sono copie dei blob
+  GitHub, con hash Git corrispondenti; non un checkout dell'intera app.
+- Inferenza reale, macOS ARM64, sandbox e benchmark RAM/tempo non eseguiti.
+  Non dichiarare questo prototipo pronto per il merge o per l'uso clinico.
