@@ -31,3 +31,29 @@ Prototipo di sviluppo, non per uso clinico o fabbricazione. Base 10c96ba564ddc23
 Da 3DMED-Next: `swift test`, poi `for module in Implants Prosthetics Registration Guide Segmentation FaceScan; do swift test --package-path "Packages/$module" || exit 1; done`. Su macOS: `bash Scripts/build-mac.sh`; benchmark Metal secondo Packages/Scene3D/README.md. Usare esclusivamente fixture sintetiche.
 
 Follow-up FaceScan: picking, percorso opaco e reset draft del nuovo caso; mantenuto il pannello implantare. Collaudo nativo aperto.
+
+## Integrazione applicativa MUA — 30 dicembre 2026
+- PR #7: dati originali in Dati/impianti_mua.json incorporati. PR #9: aggiornamento cataloghi separato, in bozza in attesa di collaudo; non duplicare né sovrascrivere.
+- Scheda MUA collegata al CaseStore tramite resolver commerciale dell'app, con bozze temporanee per caso, selezione REF e calcolo divergenza; cataloghi locali inclusi nello script bundle. Bozze escluse da persistenza ed export. La scheda non genera componenti reali, non abilita la barra e non visualizza ancora i glyph MUA in Scene3D.
+- Test MUAAppFlowTests aggiunto; suite nativa non eseguita.
+
+## Overlay implantare MPR
+- Riutilizzato ImplantSections del branch codex/next-implants-sections nella viewport MPR condivisa di Esame e Impianti. Contorni assiali/coronali/sagittali/obliqui/trasversali; niente proiezione su panorex curvo. Evidenzia selezione; controlla identità e mesh nominale contro il catalogo locale, senza sostituire geometrie discordanti.
+- Test integrato sintetico per piano fisico LPS, movimento, undo e identità assente. Test Swift e build macOS non eseguiti.
+- Nessuna modifica ai cataloghi della PR #9. Barra, dima, registrazione generale e AI hanno motori già presenti ma richiedono collegamenti UI e gate propri; non dichiarati operativi.
+
+## UI MUA e registrazione generale
+- Anteprima MUA nella viewport unica: proxy nominali con ID di presentazione separati, non misurabili e non salvati; selezione 3D sospesa durante overlay, ricostruzione ricalcolata dal caso attivo.
+- Esame: pannello ICP generale (STL/OBJ/PLY con unità dichiarata), reperi su strati isolati, maschere dentali ed esclusioni esplicite, report RMS/medio/max e conferma tramite RegistrationPreview sul CaseStore. Nessun dato entra nel caso prima della conferma; la registrazione generale non acquisisce metadati persistenti di approvazione nello schema 1. Nessuna mappa cromatica residui né selezione grafica di regioni in questa revisione.
+- AI, barra e dima non ancora collegate: rispettivamente runtime/NIfTI, spalle MUA verificate e invalidazione supporto/parametri rimangono gate. Cataloghi PR #9 non toccati. UI macOS e test integrati non eseguiti.
+
+## UI barra, dima, Denti
+- Barra: collegato BarPlanning.preview con percorso ordinabile, punti LPS per campata, profili ed estensioni, frame locali espliciti da MUA reali current; stato intersezione ossea. Nessuna sostituzione con bozze MUA, nessun oggetto persistito/export.
+- Dima: esposto GuideBuilder.preview, stessa costruzione e controlli del rebuild ma senza mutazione CaseStore o ricevuta STL. UI parametri espliciti, supporti/finestre/sedi, registrazione IOS confermata nella sessione; invalidazione dell'anteprima quando cambiano caso o parametri. Registrazione generale: ricevuta solo in memoria legata a volume, scan e target identici, non persistita.
+- Denti: ispezione e import manuale mesh già LPS, revisione esplicita, pubblicazione atomica e rimozione via CaseStore, MPR condiviso. Non è inferenza AI: gate NIfTI/runtime e collaudo ancora aperti.
+- Anteprime progettuali nel viewport Metal condiviso, ID non salvati, picking sospeso; nessun export/fabbricazione abilitato. Test Guide preview aggiunto; compilazione e test non eseguiti su macOS.
+
+## Trasporto Imaging → Segmentation
+- Scrittura NIfTI-1 Float32 RAS in .nii.gz, valori rescalati non alterati, gzip a blocchi senza dipendenze esterne, file temporaneo privato e nessuna sovrascrittura. In memoria non è duplicato l'intero volume.
+- Verifica isolata del file NIfTI1Transport.swift su Swift 6.2.1 Linux: compilazione e scrittura riuscite; lettura Python gzip/struct ha verificato CRC, header, ordine campioni, affine asimmetrica e permessi; blocco sovrascrittura riuscito. Hash blob del sorgente testato: a2a2958cd133631d710a1dfeb55cb5a16f403077. Test DICOM→NIfTI aggiunto ma suite integrata non eseguita.
+- Inferenza, runtime Python e pesi non attivati: ancora richiesti approvazione separata e verifica macOS/sandbox.
