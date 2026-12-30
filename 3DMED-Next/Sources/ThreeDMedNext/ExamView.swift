@@ -37,8 +37,8 @@ import Imaging
                 Picker("Vista",selection:$mode) { ForEach(Mode.allCases,id:\.self) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented)
                 HStack { Text("Livello"); Slider(value:$wlCenter,in:levelRange(result.grid)); Text(String(format:"%.0f",wlCenter)); Text("Finestra"); Slider(value:$wlWidth,in:1...max(2,Double(result.grid.intensityRange.upperBound)-Double(result.grid.intensityRange.lowerBound)+1)); Text(String(format:"%.0f",wlWidth)) }.font(.caption)
                 if mode == .panorex || mode == .cross {
-                    if mode == .cross { HStack { Text("Posizione arcata"); Slider(value:$arcPosition,in:0...1) } }
-                    else { HStack { Text("Spessore MIP"); Slider(value:$thickness,in:0...10); Text(String(format:"%.1f mm",thickness)) } }
+                    if mode == .cross { HStack { Text("Posizione arcata"); Slider(value:Binding(get:{arcPosition},set:{setArcPosition($0)}),in:0...1) } }
+                    else { HStack { Text("Spessore MIP"); Slider(value:$thickness,in:0...10); Text(String(format:"%.1f mm",thickness));Text("Cursore proiettato sul centro dell’arcata").font(.caption) } }
                 } else {
                     HStack { Text("Sezione"); Slider(value:sectionOffset(result.grid),in:offsetRange(result.grid)); Text(String(format:"%.1f mm",sectionOffset(result.grid).wrappedValue)); if mode == .oblique { Text("Inclinazione"); Slider(value:$angle,in:-80...80) } }
                 }
@@ -64,6 +64,15 @@ import Imaging
                                             }.stroke(.green,lineWidth:1.5)
                                         }
                                     }
+                                    if mode == .panorex,let prepared,let p=workspace.focusLPS,let grid=workspace.exam?.grid,
+                                       let s=prepared.closestStationMM(to:p),let a=try? prepared.sample(atMM:s) {
+                                        let height=max(1,offsetRange(grid).upperBound)
+                                        let q=CGPoint(x:s/prepared.lengthMM*im.size.width,y:(0.5-(p.z-a.point.z)/height)*im.size.height)
+                                        Path { path in
+                                            path.move(to:CGPoint(x:q.x-8,y:q.y));path.addLine(to:CGPoint(x:q.x+8,y:q.y))
+                                            path.move(to:CGPoint(x:q.x,y:q.y-8));path.addLine(to:CGPoint(x:q.x,y:q.y+8))
+                                        }.stroke(.green,lineWidth:1.5)
+                                    }
                                 }.allowsHitTesting(false) }
                                 .gesture(DragGesture(minimumDistance:0).onEnded { v in pick(u:v.location.x/w,v:v.location.y/h) })
                             if let labels { VStack { Text(labels.top);Spacer();Text(labels.bottom) }.padding(4);HStack {Text(labels.left);Spacer();Text(labels.right)}.padding(4) }
@@ -85,14 +94,27 @@ import Imaging
         }.padding()
         .onChange(of:workspace.store.value.volume?.id) { _ in reset() }
         .onChange(of:activeCurve) { _ in prepare();refresh() }
-        .onChange(of:mode) { _ in measured=[];measure=false;refresh() }
-        .onChange(of:workspace.focusLPS) { _ in if !drawing && !measure {refresh()} }.onChange(of:angle) { _ in measured=[];refresh() }
+        .onChange(of:mode) { _ in measured=[];measure=false;syncArcPosition();refresh() }
+        .onChange(of:workspace.focusLPS) { _ in if !drawing && !measure {syncArcPosition();refresh()} }.onChange(of:angle) { _ in measured=[];refresh() }
         .onChange(of:wlCenter) { _ in refresh() }.onChange(of:wlWidth) { _ in refresh() }
         .onChange(of:arcPosition) { _ in measured=[];refresh() }.onChange(of:thickness) { _ in refresh() }
         .onAppear { reset() }
     }
     private func levelRange(_ g:VolumeGrid)->ClosedRange<Double> {let r=g.intensityRange;return Double(r.lowerBound)...max(Double(r.lowerBound)+1,Double(r.upperBound))}
     private func offsetRange(_ g:VolumeGrid)->ClosedRange<Double> {let d=g.boundsCornersMM.compactMap{Measurements.distanceMM(center,$0)}.max() ?? 1;return -max(1,d)...max(1,d)}
+    private func syncArcPosition() {
+        guard mode == .cross,let p=workspace.focusLPS,let prepared else{return}
+        if let plane {
+            let n=plane.normal,delta=(p.x-plane.centerMM.x)*n.x+(p.y-plane.centerMM.y)*n.y+(p.z-plane.centerMM.z)*n.z
+            if abs(delta)<1e-6{return}
+        }
+        if let s=prepared.closestStationMM(to:p) {arcPosition=s/prepared.lengthMM}
+    }
+    private func setArcPosition(_ f:Double) {
+        arcPosition=f
+        guard let prepared,let p=try? prepared.sample(atMM:f*prepared.lengthMM).point else{return}
+        workspace.focusLPS=p;refresh()
+    }
     private func sectionOffset(_ grid:VolumeGrid)->Binding<Double> {
         let n:LPSPoint
         switch mode {
@@ -112,7 +134,12 @@ import Imaging
     private func reset() { image=nil;measured=[];draft=[];drawing=false; if let g=workspace.exam?.grid { center=g.centerMM;if workspace.focusLPS == nil {workspace.focusLPS=center};let r=levelRange(g);wlCenter=(r.lowerBound+r.upperBound)/2;wlWidth=max(1,r.upperBound-r.lowerBound) };prepare();refresh() }
     private func prepare() { prepared=activeCurve.flatMap{try? PreparedArch($0)} }
     private func screen(_ p:LPSPoint,plane:Plane,size:CGSize)->CGPoint {let dx=p.x-plane.centerMM.x,dy=p.y-plane.centerMM.y,dz=p.z-plane.centerMM.z;let a=plane.rightAxis,b=plane.downAxis;return CGPoint(x:(0.5+(dx*a.x+dy*a.y+dz*a.z)/plane.widthMM)*size.width,y:(0.5+(dx*b.x+dy*b.y+dz*b.z)/plane.heightMM)*size.height)}
-    private func pick(u:Double,v:Double) {guard let plane,u>=0,u<=1,v>=0,v<=1 else{return};let p=plane.point(u:u,v:v);guard workspace.exam?.grid.interpolated(at:p) != nil else{return};if drawing && mode == .axial {draft.append(p)}else if measure {if measured.count==2 {measured=[]};measured.append(p)} else {workspace.focusLPS=p} }
+    private func pick(u:Double,v:Double) {guard u>=0,u<=1,v>=0,v<=1 else{return};
+        if mode == .panorex,let prepared,let g=workspace.exam?.grid {
+            if let p=try? prepared.panoramicPoint(arcMM:u*prepared.lengthMM,verticalOffsetMM:(0.5-v)*max(1,offsetRange(g).upperBound)),g.interpolated(at:p) != nil {workspace.focusLPS=p}
+            return
+        }
+        guard let plane else{return};let p=plane.point(u:u,v:v);guard workspace.exam?.grid.interpolated(at:p) != nil else{return};if drawing && mode == .axial {draft.append(p)}else if measure {if measured.count==2 {measured=[]};measured.append(p)} else {workspace.focusLPS=p} }
     private func refresh() {
         guard let result=workspace.exam else{image=nil;return};let g=result.grid
         do {
