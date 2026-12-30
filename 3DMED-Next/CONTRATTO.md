@@ -12,10 +12,11 @@ Questo file è normativo per tutti i pacchetti. Qualunque modifica incompatibile
 - `Prosthetics`: MUA e barre.
 - `Segmentation`: segmentazione denti, ossa e nervi.
 - `Registration`: registrazione rigida tra scan e volume.
+- `FaceScan`: scansione facciale testurizzata, registrazione facciale/IOS/volume e asset locali (vedi §9).
 - `Guide`: progettazione dime.
 - `ThreeDMedNext`: orchestrazione SwiftUI e unico workspace attivo.
 
-Ognuno dei sette pacchetti funzionali dipende solo da `Core`. L'app dipende da tutti. Nessuna dipendenza remota. Qualunque eccezione deve essere dichiarata qui; attualmente nessuna.
+Ognuno degli otto pacchetti funzionali dipende solo da `Core`. L'app dipende da tutti. Nessuna dipendenza remota. Qualunque eccezione deve essere dichiarata qui; attualmente nessuna.
 
 ## 2. Coordinate e geometria
 
@@ -88,3 +89,14 @@ Nessun cambiamento ai tipi Core né allo schema JSON 1. `VolumeGrid` espone solt
 ## 8. Implants: addendum compatibile schema 1
 
 Implant acquisisce il campo opzionale catalogSKU, assente nei casi precedenti; la decodifica Codable lo lascia nil. Nessuna migrazione distruttiva. Il modulo Implants risolve la chiave nel catalogo locale; nessun tentativo di dedurre la connessione da diametro o lunghezza. Mesh nominale locale con piattaforma all'origine, +Z verso apice, +X riferimento azimutale. Il quaternione conserva la rotazione assiale. Il cambio articolo rigenera solo mesh e dimensioni, conserva UUID e posa, e passa per CaseStore. Le quote non documentate impediscono la generazione della mesh. Tutte le distanze sono fra superfici nominali triangolate, non garanzie cliniche. Filetto non incluso nella mesh di misura. La geometria locale non è CAD del produttore.
+
+
+## 9. FaceScan: addendum compatibile schema 1 (integrazione sperimentale)
+
+- `FaceScan` è l'ottavo pacchetto funzionale: dipende esclusivamente da Core. L'app dipende anche da FaceScan. Scene3D mantiene la proprietà di Metal e dei materiali di visualizzazione; non dipende da FaceScan. Registrazione e import dei reperi facciali sono coordinati nella scheda Esame; l'ICP qui è specifico per il flusso facciale e non sostituisce la futura registrazione generale.
+- `Scan.kind` e `Scan.referenceScanID` sono opzionali (assenza = scan legacy); ruoli: facial, intraoral, dentalProposal. `Case.faceAlignment` è opzionale: revisione, UUID di volume/IOS/volto e residui RMS dei reperi. La decodifica di un caso precedente schema 1 lascia questi campi nil. Un vecchio eseguibile può ignorare i nuovi campi: non riaprire o risalvare casi facciali con versioni precedenti.
+- Una conferma aggiorna le pose facciale e IOS, l'allineamento e la posa delle proposte dentali riferite alla IOS nella stessa transazione CaseStore. Una variazione di volume o scan riferito invalida la registrazione; undo/redo la ripristina con il caso. Nella vista combinata si omettono gli strati tipizzati non registrati; rimangono ispezionabili separatamente. L'export Core blocca le scansioni tipizzate non registrate e proposte senza riferimento/posa coerenti. La conferma non è validazione clinica.
+- Il volto usa OBJ triangolato con UV, MTL e map_Kd, risorse relative locali. Le unità della mesh sono dichiarate in mm per unità sorgente; conversione in mm all'importazione, mai scala nella trasformazione rigida. IOS e wax-up importati in STL/OBJ. La proposta dentale è una geometria esterna già espressa nel frame locale della IOS (non generata automaticamente, non si inferisce una risposta dei tessuti molli). Nella scheda Esame si selezionano reperi corrispondenti su strati isolati; ICP opzionale sui campioni selezionati, non segmentazione automatica della TAC. Residui e limiti configurabili, conferma esplicita.
+- Asset facciale locale `.faceasset` versione 1: UUID scan, mesh locale, UV per angolo, materiali e immagini originali. Il riferimento Core è un singolo nome file relativo. Per il salvataggio dei casi facciali, l'app salva JSON e asset nella cartella locale autorizzata; riapertura richiede la cartella degli asset. Ogni asset è scritto atomicamente e non sovrascritto; un errore può lasciare asset non referenziati, senza pubblicare un nuovo JSON incompleto. Nessun upload e nessun dato clinico nei test. I voxel CBCT restano in memoria; riaprendo il JSON si vedono i metadati e le geometrie salvate, ma occorre ricaricare la TAC e ripetere la registrazione per verificarla sul volume.
+- Scene3D accetta materiale diffuso e coordinate UV per angolo come dati di presentazione (non dati voxel). La composizione interseca il volume e un numero limitato di frammenti di superficie in ordine di profondità (massimo otto per pixel; superfici oltre il limite possono mancare, in particolare su mesh sovrapposte complesse). Opacità indipendenti per CBCT, volto, IOS e proposta; materiali di uno stesso oggetto condividono il suo UUID di selezione. Nessuna seconda viewport.
+- Collaudo richiesto prima dell'integrazione nel ramo principale: test Core/FaceScan su dati sintetici, build macOS e test Metal di occlusione/texture/trasparenza; verificare il flusso Esame con un caso sintetico. Nessuna dichiarazione di idoneità clinica.
