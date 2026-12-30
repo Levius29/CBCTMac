@@ -27,8 +27,10 @@ final class SegmentationTests: XCTestCase {
         #!/bin/sh
         printf surfaces > progress.txt
         touch mask.nii.gz
-        cat > surfaces.json <<'EOF'
-        [{"label":1,"mesh":null},{"label":2,"mesh":{"vertices":[{"x":1,"y":2,"z":3},{"x":2,"y":2,"z":3},{"x":1,"y":3,"z":3}],"triangles":[{"a":0,"b":1,"c":2}]}},{"label":3,"mesh":null},{"label":4,"mesh":null},{"label":5,"mesh":null}]
+        x=1
+        for arg in "$@"; do if [ "$arg" = --mask ]; then x=1.5; fi; done
+        cat > surfaces.json <<EOF
+        [{"label":1,"mesh":null},{"label":2,"mesh":{"vertices":[{"x":$x,"y":2,"z":3},{"x":2,"y":2,"z":3},{"x":1,"y":3,"z":3}],"triangles":[{"a":0,"b":1,"c":2}]}},{"label":3,"mesh":null},{"label":4,"mesh":null},{"label":5,"mesh":null}]
         EOF
         """
         try body.write(to: script, atomically: true, encoding: .utf8)
@@ -56,10 +58,16 @@ final class SegmentationTests: XCTestCase {
         let refined = try await engine.refine(proposal, strokes: strokes) { _ in }
         XCTAssertEqual(refined.preview().map(\.id), proposal.preview().map(\.id))
         try refined.publish(to: &store, acknowledgedReview: true, replacing: proposal)
+        XCTAssertEqual(store.value.segmentedStructures.first?.geometry.mesh?.vertices.first, LPSPoint(1.5,2,3))
+        XCTAssertThrowsError(try refined.publish(to: &store, acknowledgedReview: true, replacing: proposal))
+        store.undo()
+        XCTAssertEqual(store.value.segmentedStructures.first?.geometry.mesh?.vertices.first, LPSPoint(1,2,3))
         store.undo()
         XCTAssertTrue(store.value.segmentedStructures.isEmpty)
         store.redo()
         XCTAssertEqual(store.value.segmentedStructures.count, 1)
+        store.redo()
+        XCTAssertEqual(store.value.segmentedStructures.first?.geometry.mesh?.vertices.first, LPSPoint(1.5,2,3))
         try store.edit { $0.volume = Volume() }
         XCTAssertThrowsError(try proposal.publish(to: &store, acknowledgedReview: true))
     }
