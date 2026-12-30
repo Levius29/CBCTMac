@@ -254,7 +254,7 @@ private struct WorkspaceView: View {
             Text("DICOM in memoria: \(workspace.exam == nil ? "non disponibile" : "disponibile")").foregroundStyle(.secondary)
             if workspace.exam == nil {Button("Importa / ricarica TAC…"){workspace.importDICOM()}.disabled(workspace.loading)}
             Divider()
-            FaceExamControls(workspace:workspace)
+            FaceExamControls(workspace:workspace).id(c.id)
         case .teeth:
             Text("Denti: \(c.teeth.count) · Segmenti: \(c.segmentedStructures.count)")
             Text("Segmentazione e modifica: da implementare").foregroundStyle(.secondary)
@@ -318,7 +318,7 @@ private struct WorkspaceView: View {
                 Spacer()
                 if let p=workspace.focusLPS {Text(String(format:"LPS %.1f / %.1f / %.1f mm",p.x,p.y,p.z)).monospacedDigit()}
             }.font(.caption)
-            MetalViewport(volume:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayVolume:nil,volumeID:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayID:nil,items:workspace.sceneItems,opacity:workspace.facePickMode == .cbct ? 1:opacity,threshold:threshold,clip:clip,preset:preset,presetRevision:revision,focus:$workspace.focusLPS,selected:$workspace.selectedObject,onError:{loadError=$0})
+            MetalViewport(volume:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayVolume:nil,volumeID:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayID:nil,items:workspace.sceneItems,opacity:workspace.facePickMode == .cbct ? 1:opacity,threshold:threshold,clip:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? clip:nil,preset:preset,presetRevision:revision,focus:$workspace.focusLPS,selected:$workspace.selectedObject,onError:{loadError=$0})
             if workspace.facePickMode == .combined && workspace.facial != nil {
                 HStack {Text("Volto");Slider(value:$workspace.facialOpacity,in:0...1)
                     Text("IOS");Slider(value:$workspace.oralOpacity,in:0...1)

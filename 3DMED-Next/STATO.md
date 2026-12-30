@@ -7,7 +7,7 @@ Prototipo di sviluppo, non per uso clinico o fabbricazione. Base 10c96ba564ddc23
 | codex/next-implants-sections | `31702caccd2709ebbf1ac97be381a082f5366736` |
 | codex/next-registration | `83456a931aac001ca8ce64fcbcc4eb8587bea758` |
 | codex/3dmed-next-prosthetics-mua | `10e40cc7c10086c71992c336bd7893dce7307a43` |
-| feature/facescan | `b4c7901bd579b5827ad7a3e62e0d944ab051751d` |
+| feature/facescan | `a4e379d827003cf9c302cddc655b00a3cf2df85a` |
 | feature/guide | `5a101fd2ca8bf9ff16b2698a169ea76cba28868a` |
 | feature/prosthetics-bar | `9470cb237734597c2171d8769ad2c38cea82dc5f` |
 | feature/segmentation | `c6c7e873433cb846f5a814c7b45ed3a15f857bec` |
@@ -29,3 +29,5 @@ Prototipo di sviluppo, non per uso clinico o fabbricazione. Base 10c96ba564ddc23
 
 ## Verifica riproducibile
 Da 3DMED-Next: `swift test`, poi `for module in Implants Prosthetics Registration Guide Segmentation FaceScan; do swift test --package-path "Packages/$module" || exit 1; done`. Su macOS: `bash Scripts/build-mac.sh`; benchmark Metal secondo Packages/Scene3D/README.md. Usare esclusivamente fixture sintetiche.
+
+Follow-up FaceScan: picking, percorso opaco e reset draft del nuovo caso; mantenuto il pannello implantare. Collaudo nativo aperto.
