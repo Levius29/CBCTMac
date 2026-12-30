@@ -12,6 +12,7 @@ import Segmentation
 /// Native inference stays locked until Imaging NIfTI and offline runtime gates.
 @MainActor struct SegmentationIntegrationPanel: View {
     @ObservedObject var workspace: Workspace
+    @State private var useAI=false
     @State private var unit:ScanUnit?
     @State private var label:StructureLabel = .tooth
     @State private var candidate:Scan?
@@ -48,6 +49,10 @@ import Segmentation
     var body:some View {
         VStack(alignment:.leading,spacing:10) {
             Text("Segmentazione · revisione superfici").font(.headline)
+            Toggle("Flusso AI locale",isOn:$useAI)
+            if useAI {
+                OfflineAIIntegrationPanel(workspace:workspace)
+            } else {
             Text(DentalProposal.warning).font(.caption).foregroundStyle(.secondary)
             Text("AI locale non ancora attiva: trasporto NIfTI implementato; restano approvazione e collaudo del runtime, pesi offline e sandbox macOS.").font(.caption).foregroundStyle(.orange)
             Divider()
@@ -84,6 +89,7 @@ import Segmentation
                 Button("Scarta anteprima",action:resetPreview)
             }
             if !status.isEmpty{Text(status).font(.caption).foregroundStyle(.secondary)}
+            }
         }.disabled(workspace.loading)
         .confirmationDialog("Eliminare la superficie selezionata?",isPresented:$confirmingRemoval){
             Button("Elimina",role:.destructive){
@@ -91,6 +97,7 @@ import Segmentation
                 removal=nil
             }
         }
+        .onChange(of:useAI){_,_ in resetPreview()}
         .onChange(of:unit){_,_ in resetPreview()}
         .onChange(of:label){_,_ in reviewed=false}
         .onChange(of:workspace.store.value.volume){_,_ in resetPreview()}
