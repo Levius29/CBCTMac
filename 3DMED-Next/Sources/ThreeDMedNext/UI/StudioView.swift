@@ -272,6 +272,11 @@ enum StudioPhase: String, CaseIterable, Identifiable {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(phase.rawValue).font(.system(size: 20, weight: .bold))
+                if let warning = unfinished {
+                    Text(warning).font(.system(size: 12, weight: .semibold)).foregroundStyle(Lime.reference)
+                        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Lime.raised, in: RoundedRectangle(cornerRadius: 10))
+                }
                 if workspace.exam == nil { emptyHint }
                 if workspace.exam != nil, phase == .exam { acquisition }
                 toolOptions
@@ -323,6 +328,16 @@ enum StudioPhase: String, CaseIterable, Identifiable {
                     .frame(width: 56).padding(.vertical, 3)
                     .background(Lime.background, in: RoundedRectangle(cornerRadius: 6))
             }
+        }
+    }
+
+    /// Le fasi non ancora pronte lo dicono in testa al pannello.
+    private var unfinished: String? {
+        switch phase {
+        case .mua: return "Fase non completa: si scelgono i MUA dal catalogo e si calcola la divergenza, ma i componenti 3D non vengono creati né salvati."
+        case .bar: return "Fase non ancora utilizzabile: servono i componenti MUA, che l'app non crea ancora."
+        case .guide: return "Fase sperimentale: l'anteprima della dima non è verificata e non va fabbricata."
+        case .exam, .teeth, .implants: return nil
         }
     }
 
