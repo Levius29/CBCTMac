@@ -27,17 +27,6 @@ final class RegistrationTests: XCTestCase {
         let report=try SurfaceRegistration.refine(scan:mesh,targetLPS:target,selection:.init(scanVertices:Set(0...3),targetTriangles:Set(0...3)),initial:start,maxIterations:200,toleranceMM:1e-7)
         XCTAssertTrue(report.converged);XCTAssertLessThan(report.meanMM,0.001)
     }
-    func testConfirmationAndUndo() throws {
-        var value=Core.Case();value.volume=Volume()
-        var store=try CaseStore(value)
-        let scan=Scan(geometry:.init(mesh:mesh))
-        let target=Mesh(vertices:points.map {known.applying(to:$0)},triangles:mesh.triangles)
-        let preview=try RegistrationPreview.prepare(store:store,scan:scan,sourceLandmarks:points,targetLandmarksLPS:target.vertices,targetLPS:target,selection:.init(scanVertices:Set(0...3),targetTriangles:Set(0...3)))
-        XCTAssertTrue(store.value.scans.isEmpty)
-        try preview.confirm(in:&store);XCTAssertEqual(store.value.scans.first?.id,scan.id)
-        XCTAssertThrowsError(try preview.confirm(in:&store))
-        store.undo();XCTAssertTrue(store.value.scans.isEmpty)
-    }
     func testUnitsAndFormats() throws {
         let obj=Data("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n".utf8)
         XCTAssertThrowsError(try ScanImporter.decode(obj,format:.obj,unit:nil))

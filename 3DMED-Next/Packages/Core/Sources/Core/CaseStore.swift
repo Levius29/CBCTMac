@@ -33,6 +33,7 @@ public struct CaseStore: Sendable {
             let scans=changed(previous.scans,next.scans)
             if volumeChanged || scans.contains(a.faceID) || scans.contains(a.intraoralID) { next.faceAlignment=nil }
         }
+        let movedScans = invalidateRegistrations(previous: previous, next: &next, volumeChanged: volumeChanged)
         let implants = changed(previous.implants, next.implants)
         for i in next.muas.indices where volumeChanged || implants.contains(next.muas[i].implantID) {
             next.muas[i].state = .needsRebuild
@@ -43,8 +44,44 @@ public struct CaseStore: Sendable {
         for i in next.bars.indices where volumeChanged || !impactedMUAs.isDisjoint(with: next.bars[i].muaIDs) {
             next.bars[i].state = .needsRebuild
         }
-        for i in next.guides.indices where volumeChanged || !implants.isDisjoint(with: next.guides[i].implantIDs) {
+        for i in next.guides.indices where volumeChanged || movedScans || !implants.isDisjoint(with: next.guides[i].implantIDs) {
             next.guides[i].state = .needsRebuild
+        }
+    }
+    /// Marks registrations that no longer match their inputs, following scan-to-scan references.
+    /// Returns whether a dental scan already in the case moved, disappeared or was registered again:
+    /// guides rest on those surfaces but do not record which one, so all of them must be rebuilt.
+    private static func invalidateRegistrations(previous: Case, next: inout Case, volumeChanged: Bool) -> Bool {
+        let after=Dictionary(next.scans.map { ($0.id,$0) }, uniquingKeysWith: { first,_ in first })
+        let old=Dictionary((previous.scanRegistrations ?? []).map { ($0.scanID,$0) }, uniquingKeysWith: { first,_ in first })
+        var records=next.scanRegistrations ?? []
+        records.removeAll { old[$0.scanID]?.id == $0.id && after[$0.scanID] == nil }
+        let fresh=Dictionary(records.map { ($0.scanID,$0.id) }, uniquingKeysWith: { first,_ in first })
+        var moved=Set(previous.scans.filter { after[$0.id]?.geometry != $0.geometry || fresh[$0.id] != old[$0.id]?.id }.map(\.id))
+        let surfaces=changed(previous.teeth,next.teeth).union(changed(previous.segmentedStructures,next.segmentedStructures))
+        for i in records.indices {
+            guard let before=old[records[i].scanID], before.id == records[i].id else { continue }
+            if before.state == .needsRebuild || volumeChanged || moved.contains(records[i].scanID) ||
+                (records[i].target == .surface && records[i].targetID.map(surfaces.contains) == true) {
+                records[i].state = .needsRebuild; moved.insert(records[i].scanID)
+            }
+        }
+        func store() { if next.scanRegistrations != nil || !records.isEmpty { next.scanRegistrations=records } }
+        store()
+        var changedAgain=true
+        while changedAgain {
+            changedAgain=false
+            for i in records.indices where records[i].state == .current && records[i].target == .scan && old[records[i].scanID]?.id == records[i].id {
+                guard let reference=records[i].targetID, moved.contains(reference) || !next.isRegistered(scanID: reference) else { continue }
+                records[i].state = .needsRebuild; moved.insert(records[i].scanID); changedAgain=true
+            }
+            store()
+        }
+        // An already stale record is not a new change: it must not invalidate guides at every edit.
+        return previous.scans.contains { scan in
+            guard scan.kind == nil || scan.kind == .intraoral else { return false }
+            return after[scan.id]?.geometry != scan.geometry || fresh[scan.id] != old[scan.id]?.id ||
+                records.contains { $0.scanID == scan.id && $0.state != old[scan.id]?.state }
         }
     }
     public func exportMesh(for id: UUID) throws -> Mesh { try value.exportMesh(for: id) }

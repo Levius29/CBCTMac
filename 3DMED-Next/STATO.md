@@ -62,3 +62,10 @@ Follow-up FaceScan: picking, percorso opaco e reset draft del nuovo caso; manten
 - Predisposto OfflineAIIntegrationPanel: risorse locali, preparazione NIfTI privata, callback fasi reali, cancellazione e cleanup, anteprima per classe, pennellate LPS da cursore MPR, refine e pubblicazione esplicita tramite DentalProposal/CaseStore. UUID di presentazione distinti; maschere non persistite.
 - Il gate OfflineAIRuntimeGate.approved è false sia nei controlli sia all'avvio del processo. Nessuna inferenza viene attivata dal nuovo codice. Occorre approvazione separata, verificare ambiente/pesi/lockfile/licenze, sandbox macOS e smoke test sintetico prima di abilitarlo. Nessun modello o runtime scaricato, nessun dato clinico usato.
 - UI AI non compilata o eseguita sul Mac; non è una funzionalità operativa.
+
+## Registrazione multimodale — 30 dicembre 2026
+- Sostituite le ricevute in memoria: la registrazione confermata è nel caso (`Case.scanRegistrations`, contratto §11), si salva, si annulla e diventa «da rifare» quando cambia ciò su cui poggia.
+- Riferimenti: TAC direttamente (senza segmentazione), dente o segmento, altra scansione registrata. Il volto si aggancia alla IOS anche con questo motore; il flusso FaceScan resta com'era.
+- Pannello Esame riscritto: reperi, regione attorno ai reperi, esclusioni con un clic (al posto degli indici scritti a mano), residui per coppia, copertura, incertezza, mappa a classi, contorno sulle sezioni TAC, conferma, scarto e interruzione.
+- Eseguito su Linux con Swift 6.2.4: test di radice, Registration, FaceScan, Guide, Prosthetics, Implants, Segmentation. La radice su Linux richiede la correzione a ImplantSections.swift del ramo claude/next-implant-planning (commit 8e228fa), non inclusa qui.
+- Interfaccia: solo controllo dei tipi contro interfacce simulate di SwiftUI/AppKit/Metal. Non compilata su macOS, non vista girare.
