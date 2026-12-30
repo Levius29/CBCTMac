@@ -164,6 +164,7 @@ public final class SceneRenderer {
             }
         }
         var result:[(MTLBuffer,Int,UInt32,SIMD4<Float>,MTLTexture)]=[], newIDs:[UUID]=[]
+        var texturedPoses:[UUID:RigidTransform]=[:]
         let loader=MTKTextureLoader(device:device)
         guard let white=whiteTexture else{throw SceneFailure.unavailable}
         for item in items {
@@ -192,8 +193,13 @@ public final class SceneRenderer {
             }
             guard let b=data.withUnsafeBytes({device.makeBuffer(bytes:$0.baseAddress!,length:$0.count,options:.storageModeShared)}) else{throw SceneFailure.unavailable}
             let index:Int
-            if let i=newIDs.firstIndex(of:g.id) { index=i }
-            else {index=newIDs.count;newIDs.append(g.id)}
+            if let i=newIDs.firstIndex(of:g.id) {
+                guard item.material != nil,texturedPoses[g.id]==g.transform else{throw SceneFailure.invalidGeometry}
+                index=i
+            } else {
+                index=newIDs.count;newIDs.append(g.id)
+                if item.material != nil{texturedPoses[g.id]=g.transform}
+            }
             result.append((b,data.count,UInt32(index+1),item.color,texture))
         }
         if volume != nil {
