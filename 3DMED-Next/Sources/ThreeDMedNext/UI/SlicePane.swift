@@ -91,7 +91,7 @@ import Implants
                     .frame(width: geometry.rect.width, height: geometry.rect.height)
                     .offset(x: geometry.rect.minX, y: geometry.rect.minY)
             }
-            PaneOverlayView(overlay: overlay(geometry: geometry, size: size, focus: focus, control: control))
+            PaneOverlayView(overlay: marks(geometry: geometry, size: size, focus: focus, control: control))
             orientation(geometry)
             MouseSurface { handle($0, geometry: geometry, grid: grid) }
         }
@@ -110,7 +110,7 @@ import Implants
         .padding(4).allowsHitTesting(false)
     }
 
-    private func overlay(geometry: PaneGeometry, size: CGSize, focus: LPSPoint, control: [LPSPoint]) -> PaneOverlay {
+    private func marks(geometry: PaneGeometry, size: CGSize, focus: LPSPoint, control: [LPSPoint]) -> PaneOverlay {
         var result = PaneOverlay()
         let c = workspace.store.value
         result.crosshair(focus, pane: pane, geometry: geometry, size: size)
