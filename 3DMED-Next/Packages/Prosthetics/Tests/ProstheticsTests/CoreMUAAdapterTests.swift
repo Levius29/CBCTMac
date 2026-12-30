@@ -41,12 +41,12 @@ final class CoreMUAAdapterTests: XCTestCase {
         let c=try MUACatalog.bundled().planning
         let i=implant(tilted:true)
         let p=try A.pose(of:i,resolve:resolve)
-        let a=try c.axis(for:draft(i,ref:"5761").selection,on:p,indexing:.init())
+        let a=try c.axis(for:draft(i,ref:"5761",index:3).selection,on:p,indexing:.init())
         XCTAssertEqual(try P.divergence(a.direction,.init(0,0,1)),0,accuracy:1e-9)
         XCTAssertEqual(a.origin,.init(1,2,3))
         let rolled=implant(tilted:true,roll:Double.pi)
         let rp=try A.pose(of:rolled,resolve:resolve)
-        let ra=try c.axis(for:draft(rolled,ref:"5761",index:3).selection,on:rp,indexing:.init())
+        let ra=try c.axis(for:draft(rolled,ref:"5761").selection,on:rp,indexing:.init())
         XCTAssertEqual(try P.divergence(ra.direction,.init(0,0,1)),0,accuracy:1e-9)
     }
     func testConnectionChangeAndMissingIdentity() throws {
@@ -72,7 +72,7 @@ final class CoreMUAAdapterTests: XCTestCase {
         XCTAssertTrue(result.proposal.exhaustive)
         XCTAssertEqual(result.proposal.maxDivergence,0,accuracy:1e-9)
         XCTAssertEqual(result.proposal.choices[0].angleDegrees,30)
-        let pairs=try A.divergences([draft(i,ref:"5761"),draft(j,ref:"5701")],in:snapshot,catalog:c,resolve:resolve)
+        let pairs=try A.divergences([draft(i,ref:"5761",index:3),draft(j,ref:"5701")],in:snapshot,catalog:c,resolve:resolve)
         XCTAssertEqual(pairs.count,1); XCTAssertEqual(pairs[0].degrees,0,accuracy:1e-9)
     }
 }
