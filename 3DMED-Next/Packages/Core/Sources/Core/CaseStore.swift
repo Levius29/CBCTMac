@@ -29,6 +29,10 @@ public struct CaseStore: Sendable {
     }
     private static func invalidate(previous: Case, next: inout Case) {
         let volumeChanged = previous.volume != next.volume
+        if let a=previous.faceAlignment, next.faceAlignment == a {
+            let scans=changed(previous.scans,next.scans)
+            if volumeChanged || scans.contains(a.faceID) || scans.contains(a.intraoralID) { next.faceAlignment=nil }
+        }
         let implants = changed(previous.implants, next.implants)
         for i in next.muas.indices where volumeChanged || implants.contains(next.muas[i].implantID) {
             next.muas[i].state = .needsRebuild
