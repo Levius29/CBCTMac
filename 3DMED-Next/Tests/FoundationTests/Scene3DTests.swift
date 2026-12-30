@@ -12,20 +12,21 @@ final class Scene3DTests:XCTestCase {
         return try SceneRenderer(device:d)
     }
     // A 10 mm thick bone slab along the anterior/posterior ray. No patient data.
-    private func phantom(_ r:SceneRenderer,size:Int=64)throws {
+    private func phantom(_ r:SceneRenderer,size:Int=64,extent:Double=40)throws {
         let d=MTLTextureDescriptor();d.textureType = .type3D;d.pixelFormat = .r16Float
         d.width=size;d.height=size;d.depth=size;d.storageMode=r.device.hasUnifiedMemory ? .shared:.managed;d.usage = .shaderRead
         let t=try XCTUnwrap(r.device.makeTexture(descriptor:d))
-        let step=40.0/Double(size)
+        let step=extent/Double(size)
+        let half=extent/2
         var plane=[UInt16](repeating:0,count:size*size)
         for y in 0..<size {
-            let mm = -20+(Double(y)+0.5)*step
+            let mm = -half+(Double(y)+0.5)*step
             if abs(mm)<5 {for x in 0..<size {plane[y*size+x]=Float16(1).bitPattern}}
         }
         for z in 0..<size {
             plane.withUnsafeBytes{b in t.replace(region:MTLRegionMake3D(0,0,z,size,size,1),mipmapLevel:0,slice:0,withBytes:b.baseAddress!,bytesPerRow:size*2,bytesPerImage:size*size*2)}
         }
-        try r.setVolume(.init(texture:t,corner:.init(-20,-20,-20),xCorner:.init(20,-20,-20),yCorner:.init(-20,20,-20),zCorner:.init(-20,-20,20),minimumSpacingMM:step))
+        try r.setVolume(.init(texture:t,corner:.init(-half,-half,-half),xCorner:.init(half,-half,-half),yCorner:.init(-half,half,-half),zCorner:.init(-half,-half,half),minimumSpacingMM:step))
         r.threshold=0.5;r.preset(.anterior)
     }
     private func implant(_ y:Double)->SceneItem {
@@ -72,7 +73,7 @@ final class Scene3DTests:XCTestCase {
     func testBenchmark512Cubed()throws {
         guard ProcessInfo.processInfo.environment["SCENE3D_BENCHMARK"]=="1" else{throw XCTSkip("Enable SCENE3D_BENCHMARK=1 for large GPU test")}
         let r=try renderer()
-        let start=Date();try phantom(r,size:512)
+        let start=Date();try phantom(r,size:512,extent:153.6)
         let upload=Date().timeIntervalSince(start)*1000
         try r.setItems([implant(0)]);r.opacity=0.25
         for _ in 0..<3 {try r.render(width:512,height:512)}
@@ -82,7 +83,7 @@ final class Scene3DTests:XCTestCase {
         }
         XCTAssertTrue(gpu.allSatisfy{$0.isFinite && $0>0})
         gpu.sort();wall.sort()
-        print("SCENE3D_BENCHMARK device=\(r.device.name) volume=512^3 texture=256MiB output=512x512 upload_ms=\(upload) gpu_p50_ms=\(gpu[10]) gpu_p95_ms=\(gpu[18]) wall_p50_ms=\(wall[10]) wall_p95_ms=\(wall[18])")
+        print("SCENE3D_BENCHMARK device=\(r.device.name) volume=512^3 voxel=0.3mm texture=256MiB output=512x512 upload_ms=\(upload) gpu_p50_ms=\(gpu[10]) gpu_p95_ms=\(gpu[18]) wall_p50_ms=\(wall[10]) wall_p95_ms=\(wall[18])")
     }
 }
 #endif
