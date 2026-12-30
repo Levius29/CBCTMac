@@ -28,8 +28,9 @@ enum FacePickMode: String, CaseIterable {
     @Published private(set) var registrationScene: [SceneItem]?
     @Published private(set) var registrationPicking = true
     func setRegistrationScene(_ items: [SceneItem]?, picking: Bool = true) {
+        let wasActive = registrationScene != nil
         registrationScene=items; registrationPicking=picking
-        selectPickMode(.combined)
+        if wasActive || items != nil { selectPickMode(.combined) }
     }
     @Published var facePickMode: FacePickMode = .combined
     @Published var facialOpacity=1.0
@@ -273,7 +274,10 @@ private struct WorkspaceView: View {
             if workspace.exam == nil {Button("Importa / ricarica TAC…"){workspace.importDICOM()}.disabled(workspace.loading)}
             Divider()
             Toggle("Registrazione generale ICP",isOn:$generalRegistration)
-                .onChange(of:generalRegistration) { _,_ in workspace.setRegistrationScene(nil) }
+                .onChange(of:generalRegistration) { _,active in
+                    workspace.setRegistrationScene(nil)
+                    if active { workspace.selectPickMode(.combined) }
+                }
             if generalRegistration { RegistrationIntegrationPanel(workspace:workspace).id(c.id) }
             else { FaceExamControls(workspace:workspace).id(c.id) }
         case .teeth:

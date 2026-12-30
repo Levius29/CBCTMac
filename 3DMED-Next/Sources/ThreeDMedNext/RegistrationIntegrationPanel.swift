@@ -27,7 +27,7 @@ import Registration
     @State private var job: Task<Void,Never>?
     @State private var status=""
     @State private var layer: Layer?
-    private enum Layer { case source,target,preview }
+    private enum Layer: Equatable { case source,target,preview }
     private struct Target: Identifiable {
         let geometry: Object3D
         let label: String
@@ -43,7 +43,7 @@ import Registration
     }
     private var target: Target? { targets.first{$0.id==targetID} }
     private var maskSignature: [String] {
-        [sourceMask,targetMask,sourceExclusions,targetExclusions,String(cutoff),String(approvedMask)]
+        [sourceMask,targetMask,sourceExclusions,targetExclusions]
     }
     private func label(_ u:ScanUnit)->String {
         switch u { case .millimetre:return "mm";case .centimetre:return "cm";case .metre:return "m";case .inch:return "pollici" }
@@ -197,7 +197,11 @@ import Registration
         }
         .disabled(workspace.loading || job != nil)
         .onChange(of:targetID) { _,_ in targetMask="";targetExclusions="";clearPoints() }
-        .onChange(of:maskSignature) { _,_ in resetFit() }
+        .onChange(of:maskSignature) { _,_ in approvedMask=false;resetFit() }
+        .onChange(of:approvedMask) { _,_ in resetFit() }
+        .onChange(of:cutoff) { _,_ in resetFit() }
+        .onChange(of:sourceUnit) { _,_ in source=nil;sourceMask="";sourceExclusions="";clearPoints() }
+        .onChange(of:target?.geometry) { _,_ in targetMask="";targetExclusions="";clearPoints() }
         .onChange(of:workspace.store.value) { _,_ in resetFit() }
         .onDisappear { job?.cancel();job=nil;workspace.setRegistrationScene(nil) }
     }
