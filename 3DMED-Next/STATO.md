@@ -36,3 +36,8 @@ Follow-up FaceScan: picking, percorso opaco e reset draft del nuovo caso; manten
 - PR #7: dati originali in Dati/impianti_mua.json incorporati. PR #9: aggiornamento cataloghi separato, in bozza in attesa di collaudo; non duplicare né sovrascrivere.
 - Scheda MUA collegata al CaseStore tramite resolver commerciale dell'app, con bozze temporanee per caso, selezione REF e calcolo divergenza; cataloghi locali inclusi nello script bundle. Bozze escluse da persistenza ed export. La scheda non genera componenti reali, non abilita la barra e non visualizza ancora i glyph MUA in Scene3D.
 - Test MUAAppFlowTests aggiunto; suite nativa non eseguita.
+
+## Overlay implantare MPR
+- Riutilizzato ImplantSections del branch codex/next-implants-sections nella viewport MPR condivisa di Esame e Impianti. Contorni assiali/coronali/sagittali/obliqui/trasversali; niente proiezione su panorex curvo. Evidenzia selezione; controlla identità e mesh nominale contro il catalogo locale, senza sostituire geometrie discordanti.
+- Test integrato sintetico per piano fisico LPS, movimento, undo e identità assente. Test Swift e build macOS non eseguiti.
+- Nessuna modifica ai cataloghi della PR #9. Barra, dima, registrazione generale e AI hanno motori già presenti ma richiedono collegamenti UI e gate propri; non dichiarati operativi.

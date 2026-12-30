@@ -237,7 +237,7 @@ private struct WorkspaceView: View {
             Divider()
             HSplitView {
                 VStack(spacing:0) {
-                    if selection == .exam { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
+                    if selection == .exam || selection == .implants { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
                     ScenePanel(workspace:workspace).frame(minHeight:220)
                 }.frame(minWidth:480)
                 ScrollView {

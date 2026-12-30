@@ -3,6 +3,7 @@ import SwiftUI
 import AppKit
 import Core
 import Imaging
+import Implants
 
 /// Reference CPU viewer. Clinical state is written only through Workspace/CaseStore.
 @MainActor struct ExamView: View {
@@ -25,6 +26,24 @@ import Imaging
     @State private var aspect = 1.0
     @State private var renderError:String?
     @State private var prepared:PreparedArch?
+    @State private var implantCatalog: ImplantCatalog?
+    @State private var catalogLoadError: String?
+    @State private var showImplantContours = true
+    private var outlines: [ImplantMPRContour] {
+        guard showImplantContours, mode != .panorex, let plane, let implantCatalog else { return [] }
+        return workspace.store.value.implants.compactMap { implant in
+            guard let cut = try? ImplantSections.intersect(implant, originMM:plane.centerMM, normal:plane.normal, catalog:implantCatalog) else { return nil }
+            return ImplantMPRContour(id:implant.id, section:cut)
+        }
+    }
+    private var unavailableContours: Int {
+        guard showImplantContours, mode != .panorex, plane != nil, implantCatalog != nil else { return 0 }
+        return workspace.store.value.implants.count - outlines.count
+    }
+    private struct ImplantMPRContour: Identifiable {
+        let id: UUID
+        let section: ImplantSection
+    }
     private var activeCurve:ArchCurve? { workspace.store.value.archCurves.first }
     var body: some View {
         VStack(spacing:8) {
@@ -42,6 +61,22 @@ import Imaging
                 } else {
                     HStack { Text("Sezione"); Slider(value:sectionOffset(result.grid),in:offsetRange(result.grid)); Text(String(format:"%.1f mm",sectionOffset(result.grid).wrappedValue)); if mode == .oblique { Text("Inclinazione"); Slider(value:$angle,in:-80...80) } }
                 }
+                if !workspace.store.value.implants.isEmpty {
+                    HStack {
+                        Toggle("Contorni impianti",isOn:$showImplantContours).disabled(mode == .panorex)
+                        if mode == .panorex {
+                            Text("Solo sezioni piane").foregroundStyle(.secondary)
+                        } else if showImplantContours {
+                            Text("Involucro nominale, non CAD").foregroundStyle(.secondary)
+                        }
+                    }.font(.caption)
+                    if showImplantContours && mode != .panorex {
+                        if let catalogLoadError { Text(catalogLoadError).font(.caption).foregroundStyle(.orange) }
+                        else if unavailableContours > 0 {
+                            Text("Contorni non disponibili: \(unavailableContours). Identità o geometria non coerenti con il catalogo.").font(.caption).foregroundStyle(.orange)
+                        }
+                    }
+                }
                 if let image {
                     GeometryReader { geo in
                         let w=min(geo.size.width,geo.size.height*aspect),h=w/aspect
@@ -53,6 +88,22 @@ import Imaging
                                         guard let plane else{return};let points=drawing ? draft:measured
                                         for (i,p) in points.enumerated(){ let q=screen(p,plane:plane,size:im.size);if i==0{path.move(to:q)}else{path.addLine(to:q)};path.addEllipse(in:CGRect(x:q.x-2,y:q.y-2,width:4,height:4));path.move(to:q) }
                                     }.stroke(.yellow,lineWidth:1.5)
+                                    if let plane {
+                                        ForEach(outlines) { outline in
+                                            Path { path in
+                                                let points=outline.section.verticesMM.map { screen($0,plane:plane,size:im.size) }
+                                                guard let first=points.first else { return }
+                                                if points.count == 1 {
+                                                    path.addEllipse(in:CGRect(x:first.x-2,y:first.y-2,width:4,height:4))
+                                                } else {
+                                                    path.move(to:first)
+                                                    for point in points.dropFirst() { path.addLine(to:point) }
+                                                    if outline.section.isClosed { path.closeSubpath() }
+                                                }
+                                            }.stroke(workspace.selectedObject == outline.id ? Color.yellow : Color.cyan,
+                                                     lineWidth:workspace.selectedObject == outline.id ? 2.5 : 1.5)
+                                        }
+                                    }
                                     if let plane,let p=workspace.focusLPS {
                                         let n=plane.normal
                                         let distance=abs((p.x-plane.centerMM.x)*n.x+(p.y-plane.centerMM.y)*n.y+(p.z-plane.centerMM.z)*n.z)
@@ -73,7 +124,7 @@ import Imaging
                                             path.move(to:CGPoint(x:q.x,y:q.y-8));path.addLine(to:CGPoint(x:q.x,y:q.y+8))
                                         }.stroke(.green,lineWidth:1.5)
                                     }
-                                }.allowsHitTesting(false) }
+                                }.clipped().allowsHitTesting(false) }
                                 .gesture(DragGesture(minimumDistance:0).onEnded { v in pick(u:v.location.x/w,v:v.location.y/h) })
                             if let labels { VStack { Text(labels.top);Spacer();Text(labels.bottom) }.padding(4);HStack {Text(labels.left);Spacer();Text(labels.right)}.padding(4) }
                             else if mode == .panorex { HStack {Text("R →");Spacer();Text("← L")}.padding(4) }
@@ -98,7 +149,11 @@ import Imaging
         .onChange(of:workspace.focusLPS) { _ in if !drawing && !measure {syncArcPosition();refresh()} }.onChange(of:angle) { _ in measured=[];refresh() }
         .onChange(of:wlCenter) { _ in refresh() }.onChange(of:wlWidth) { _ in refresh() }
         .onChange(of:arcPosition) { _ in measured=[];refresh() }.onChange(of:thickness) { _ in refresh() }
-        .onAppear { reset() }
+        .onAppear { reset(); loadImplantCatalog() }
+    }
+    private func loadImplantCatalog() {
+        do { implantCatalog=try AppImplantCatalog.load();catalogLoadError=nil }
+        catch { implantCatalog=nil;catalogLoadError="Catalogo impianti non disponibile: \(error.localizedDescription)" }
     }
     private func levelRange(_ g:VolumeGrid)->ClosedRange<Double> {let r=g.intensityRange;return Double(r.lowerBound)...max(Double(r.lowerBound)+1,Double(r.upperBound))}
     private func offsetRange(_ g:VolumeGrid)->ClosedRange<Double> {let d=g.boundsCornersMM.compactMap{Measurements.distanceMM(center,$0)}.max() ?? 1;return -max(1,d)...max(1,d)}
