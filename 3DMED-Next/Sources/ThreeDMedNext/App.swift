@@ -23,6 +23,14 @@ enum FacePickMode: String, CaseIterable {
     private var images: [UUID:DICOMImporter.Result] = [:]
     @Published private(set) var faceAssets: [UUID:FaceAsset] = [:]
     @Published var muaDrafts: [CoreMUAAdapter.Draft] = []
+    // Display-only data; never enter CaseStore or the export gate.
+    @Published var muaPreviewItems: [SceneItem] = []
+    @Published private(set) var registrationScene: [SceneItem]?
+    @Published private(set) var registrationPicking = true
+    func setRegistrationScene(_ items: [SceneItem]?, picking: Bool = true) {
+        registrationScene=items; registrationPicking=picking
+        selectPickMode(.combined)
+    }
     @Published var facePickMode: FacePickMode = .combined
     @Published var facialOpacity=1.0
     @Published var oralOpacity=1.0
@@ -126,7 +134,7 @@ enum FacePickMode: String, CaseIterable {
         return items
     }
     var exam: DICOMImporter.Result? { store.value.volume.flatMap { images[$0.id] } }
-    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();resetFacePresentation();focusLPS=nil;selectedObject=nil }
+    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();setRegistrationScene(nil);resetFacePresentation();focusLPS=nil;selectedObject=nil }
     func importDICOM() {
         guard !loading,exam == nil else{return}
         let panel=NSOpenPanel();panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=true
@@ -166,7 +174,7 @@ enum FacePickMode: String, CaseIterable {
                 defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
                 for scan in faces {assets[scan.id]=try FaceAssetStore.load(for:scan,from:dir)}
             }
-            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll()
+            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();setRegistrationScene(nil)
             resetFacePresentation();focusLPS=nil;selectedObject=nil
         } catch { self.error = error.localizedDescription }
     }
@@ -223,6 +231,7 @@ private enum WorkspaceTab: String, CaseIterable, Identifiable {
 private struct WorkspaceView: View {
     @ObservedObject var workspace: Workspace
     @State private var selection: WorkspaceTab = .exam
+    @State private var generalRegistration = false
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -232,13 +241,17 @@ private struct WorkspaceView: View {
             Picker("Sezione", selection: $selection) { ForEach(WorkspaceTab.allCases) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.segmented).padding(.horizontal).padding(.bottom)
                 .onChange(of: selection) { _,tab in
-                    if tab != .exam && workspace.facePickMode != .combined { workspace.selectPickMode(.combined) }
+                    if tab != .exam {
+                        workspace.setRegistrationScene(nil)
+                        if workspace.facePickMode != .combined { workspace.selectPickMode(.combined) }
+                    }
+                    if tab != .mua { workspace.muaPreviewItems=[] }
                 }
             Divider()
             HSplitView {
                 VStack(spacing:0) {
-                    if selection == .exam || selection == .implants { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
-                    ScenePanel(workspace:workspace).frame(minHeight:220)
+                    if (selection == .exam || selection == .implants) && workspace.registrationScene == nil { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
+                    ScenePanel(workspace:workspace,showMUA:selection == .mua).frame(minHeight:220)
                 }.frame(minWidth:480)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
@@ -259,7 +272,10 @@ private struct WorkspaceView: View {
             Text("DICOM in memoria: \(workspace.exam == nil ? "non disponibile" : "disponibile")").foregroundStyle(.secondary)
             if workspace.exam == nil {Button("Importa / ricarica TAC…"){workspace.importDICOM()}.disabled(workspace.loading)}
             Divider()
-            FaceExamControls(workspace:workspace).id(c.id)
+            Toggle("Registrazione generale ICP",isOn:$generalRegistration)
+                .onChange(of:generalRegistration) { _,_ in workspace.setRegistrationScene(nil) }
+            if generalRegistration { RegistrationIntegrationPanel(workspace:workspace).id(c.id) }
+            else { FaceExamControls(workspace:workspace).id(c.id) }
         case .teeth:
             Text("Denti: \(c.teeth.count) · Segmenti: \(c.segmentedStructures.count)")
             Text("Segmentazione e modifica: da implementare").foregroundStyle(.secondary)
@@ -279,6 +295,7 @@ private struct WorkspaceView: View {
 }
 @MainActor private struct ScenePanel: View {
     @ObservedObject var workspace:Workspace
+    let showMUA: Bool
     @State private var displayVolume:SceneVolume?
     @State private var displayID:UUID?
     @State private var opacity=1.0
@@ -323,8 +340,24 @@ private struct WorkspaceView: View {
                 Spacer()
                 if let p=workspace.focusLPS {Text(String(format:"LPS %.1f / %.1f / %.1f mm",p.x,p.y,p.z)).monospacedDigit()}
             }.font(.caption)
-            MetalViewport(volume:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayVolume:nil,volumeID:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayID:nil,items:workspace.sceneItems,opacity:workspace.facePickMode == .cbct ? 1:opacity,threshold:threshold,clip:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? clip:nil,preset:preset,presetRevision:revision,focus:$workspace.focusLPS,selected:$workspace.selectedObject,onError:{loadError=$0})
-            if workspace.facePickMode == .combined && workspace.facial != nil {
+            let registration=workspace.registrationScene
+            let muaOverlay=showMUA && !workspace.muaPreviewItems.isEmpty && registration == nil
+            let canPick = !muaOverlay && (registration == nil || workspace.registrationPicking)
+            if registration != nil {
+                Text("Registrazione · strato isolato / anteprima non confermata").font(.caption).foregroundStyle(.orange)
+            } else if muaOverlay {
+                Text("MUA · proxy schematici, non misurabili · selezione 3D sospesa").font(.caption).foregroundStyle(.orange)
+            }
+            MetalViewport(
+                volume:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayVolume:nil,
+                volumeID:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayID:nil,
+                items:registration ?? (workspace.sceneItems + (muaOverlay ? workspace.muaPreviewItems : [])),
+                opacity:workspace.facePickMode == .cbct ? 1:opacity,threshold:threshold,
+                clip:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? clip:nil,
+                preset:preset,presetRevision:revision,
+                focus:canPick ? $workspace.focusLPS : .constant(nil),
+                selected:canPick ? $workspace.selectedObject : .constant(nil),onError:{loadError=$0})
+            if registration == nil && workspace.facePickMode == .combined && workspace.facial != nil {
                 HStack {Text("Volto");Slider(value:$workspace.facialOpacity,in:0...1)
                     Text("IOS");Slider(value:$workspace.oralOpacity,in:0...1)
                     Text("Proposta");Slider(value:$workspace.proposalOpacity,in:0...1)}
