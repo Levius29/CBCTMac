@@ -63,6 +63,17 @@ final class GuideTests: XCTestCase {
         try GuideBuilder.invalidate(in:&store,guideID:build.guideID)
         XCTAssertThrowsError(try GuideBuilder.experimentalSTL(in:store,build:build,alignment:confirmation,parameters:parameters))
     }
+    func testPreviewDoesNotPublishOrExport() throws {
+        let (store,alignment,parameters)=try fixture()
+        let original=store.value
+        let result=try GuideBuilder.preview(in:original,alignment:alignment,parameters:parameters)
+        XCTAssertEqual(store.value,original)
+        XCTAssertTrue(store.value.guides.isEmpty)
+        let mesh=try XCTUnwrap(result.geometry.mesh)
+        try GuideTopology.validate(mesh)
+        XCTAssertThrowsError(try store.exportMesh(for:result.geometry.id))
+        XCTAssertThrowsError(try GuideBuilder.preview(in:original,alignment:nil,parameters:parameters))
+    }
     func testRejectOpenSurface() {
         let m=Mesh(vertices:[.init(0,0,0),.init(1,0,0),.init(0,1,0)],triangles:[Triangle(0,1,2)])
         XCTAssertThrowsError(try GuideTopology.validate(m))

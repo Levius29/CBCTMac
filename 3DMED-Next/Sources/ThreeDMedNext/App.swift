@@ -25,6 +25,32 @@ enum FacePickMode: String, CaseIterable {
     @Published var muaDrafts: [CoreMUAAdapter.Draft] = []
     // Display-only data; never enter CaseStore or the export gate.
     @Published var muaPreviewItems: [SceneItem] = []
+    @Published var designPreviewItems: [SceneItem] = []
+    private struct GeneralRegistrationReceipt {
+        let caseID: UUID
+        let volume: Volume
+        let scan: Scan
+        let target: Object3D
+    }
+    private var generalReceipts: [UUID:GeneralRegistrationReceipt]=[:]
+    func recordGeneralRegistration(scanID: UUID, target: Object3D) {
+        let c=store.value
+        guard let volume=c.volume,let scan=c.scans.first(where:{$0.id==scanID}),scan.kind==nil else{return}
+        generalReceipts[scanID] = .init(caseID:c.id,volume:volume,scan:scan,target:target)
+    }
+    /// In-memory confirmation only. A case loaded from disk cannot reuse a general
+    /// registration receipt; changed target, scan or volume invalidates it.
+    var confirmedIOSForPreview: [Scan] {
+        let c=store.value
+        guard exam != nil,let volume=c.volume else{return []}
+        let targets=c.teeth.map(\.geometry)+c.segmentedStructures.filter{$0.label == .tooth}.map(\.geometry)
+        return c.scans.filter { scan in
+            guard scan.geometry.mesh?.triangles.isEmpty == false else{return false}
+            if scan.kind == .intraoral { return c.faceAlignment?.intraoralID==scan.id && c.faceAlignment?.volumeID==volume.id }
+            guard scan.kind==nil,let receipt=generalReceipts[scan.id] else{return false}
+            return receipt.caseID==c.id && receipt.volume==volume && receipt.scan==scan && targets.contains(receipt.target)
+        }
+    }
     @Published private(set) var registrationScene: [SceneItem]?
     @Published private(set) var registrationPicking = true
     func setRegistrationScene(_ items: [SceneItem]?, picking: Bool = true) {
@@ -135,7 +161,7 @@ enum FacePickMode: String, CaseIterable {
         return items
     }
     var exam: DICOMImporter.Result? { store.value.volume.flatMap { images[$0.id] } }
-    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();setRegistrationScene(nil);resetFacePresentation();focusLPS=nil;selectedObject=nil }
+    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();generalReceipts.removeAll();setRegistrationScene(nil);resetFacePresentation();focusLPS=nil;selectedObject=nil }
     func importDICOM() {
         guard !loading,exam == nil else{return}
         let panel=NSOpenPanel();panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=true
@@ -175,7 +201,7 @@ enum FacePickMode: String, CaseIterable {
                 defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
                 for scan in faces {assets[scan.id]=try FaceAssetStore.load(for:scan,from:dir)}
             }
-            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();setRegistrationScene(nil)
+            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();generalReceipts.removeAll();setRegistrationScene(nil)
             resetFacePresentation();focusLPS=nil;selectedObject=nil
         } catch { self.error = error.localizedDescription }
     }
@@ -247,12 +273,13 @@ private struct WorkspaceView: View {
                         if workspace.facePickMode != .combined { workspace.selectPickMode(.combined) }
                     }
                     if tab != .mua { workspace.muaPreviewItems=[] }
+                    workspace.designPreviewItems=[]
                 }
             Divider()
             HSplitView {
                 VStack(spacing:0) {
-                    if (selection == .exam || selection == .implants) && workspace.registrationScene == nil { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
-                    ScenePanel(workspace:workspace,showMUA:selection == .mua).frame(minHeight:220)
+                    if (selection == .exam || selection == .implants || selection == .teeth) && workspace.registrationScene == nil { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
+                    ScenePanel(workspace:workspace,showMUA:selection == .mua,showDesign:selection == .bar || selection == .guide || selection == .teeth).frame(minHeight:220)
                 }.frame(minWidth:480)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
@@ -282,7 +309,7 @@ private struct WorkspaceView: View {
             else { FaceExamControls(workspace:workspace).id(c.id) }
         case .teeth:
             Text("Denti: \(c.teeth.count) · Segmenti: \(c.segmentedStructures.count)")
-            Text("Segmentazione e modifica: da implementare").foregroundStyle(.secondary)
+            SegmentationIntegrationPanel(workspace:workspace).id(c.id)
         case .implants:
             ImplantPanel(workspace: workspace)
         case .mua:
@@ -290,16 +317,17 @@ private struct WorkspaceView: View {
             MUAIntegrationPanel(workspace:workspace)
         case .bar:
             Text("Barre: \(c.bars.count) · Da rifare: \(c.bars.filter { $0.state == .needsRebuild }.count)")
-            Text("Generazione barra non implementata.").font(.caption).foregroundStyle(.secondary)
+            BarIntegrationPanel(workspace:workspace).id(c.id)
         case .guide:
             Text("Dime: \(c.guides.count) · Da rifare: \(c.guides.filter { $0.state == .needsRebuild }.count)")
-            Text("Generazione dima non implementata.").font(.caption).foregroundStyle(.secondary)
+            GuideIntegrationPanel(workspace:workspace).id(c.id)
         }
     }
 }
 @MainActor private struct ScenePanel: View {
     @ObservedObject var workspace:Workspace
     let showMUA: Bool
+    let showDesign: Bool
     @State private var displayVolume:SceneVolume?
     @State private var displayID:UUID?
     @State private var opacity=1.0
@@ -346,16 +374,19 @@ private struct WorkspaceView: View {
             }.font(.caption)
             let registration=workspace.registrationScene
             let muaOverlay=showMUA && !workspace.muaPreviewItems.isEmpty && registration == nil
-            let canPick = !muaOverlay && (registration == nil || workspace.registrationPicking)
+            let designOverlay=showDesign && !workspace.designPreviewItems.isEmpty && registration == nil
+            let canPick = !muaOverlay && !designOverlay && (registration == nil || workspace.registrationPicking)
             if registration != nil {
                 Text("Registrazione · strato isolato / anteprima non confermata").font(.caption).foregroundStyle(.orange)
             } else if muaOverlay {
                 Text("MUA · proxy schematici, non misurabili · selezione 3D sospesa").font(.caption).foregroundStyle(.orange)
+            } else if designOverlay {
+                Text("Anteprima sperimentale · non salvata · selezione 3D sospesa").font(.caption).foregroundStyle(.orange)
             }
             MetalViewport(
                 volume:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayVolume:nil,
                 volumeID:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayID:nil,
-                items:registration ?? (workspace.sceneItems + (muaOverlay ? workspace.muaPreviewItems : [])),
+                items:registration ?? (workspace.sceneItems + (muaOverlay ? workspace.muaPreviewItems : []) + (designOverlay ? workspace.designPreviewItems : [])),
                 opacity:workspace.facePickMode == .cbct ? 1:opacity,threshold:threshold,
                 clip:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? clip:nil,
                 preset:preset,presetRevision:revision,

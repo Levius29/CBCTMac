@@ -137,8 +137,9 @@ import Registration
         } catch { status=error.localizedDescription }
     }
     private func confirm() {
-        guard reviewed,let proposal,proposal.report.converged,workspace.exam != nil else{return}
+        guard reviewed,let proposal,let target,proposal.report.converged,workspace.exam != nil else{return}
         if workspace.performStoreEdit({try proposal.confirm(in:&$0)}) {
+            workspace.recordGeneralRegistration(scanID:proposal.scan.id,target:target.geometry)
             source=nil;clearPoints();status="Registrazione inserita nel caso. Non costituisce validazione clinica."
         }
     }
