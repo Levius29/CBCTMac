@@ -110,6 +110,17 @@ final class ImplantClearanceTests: XCTestCase {
         XCTAssertEqual(nearest.target.objectID, c.nerves[0].id)
         XCTAssertEqual(missing, [.openSurface])
     }
+    /// Dentro il canale, lontano dalle sue pareti: conta più di un altro canale sfiorato da fuori.
+    func testInterferenceIsReportedBeforeANearerStructure() throws {
+        var (c, catalog) = try caseWithImplants([.identity])
+        let around = Nerve(geometry: .init(mesh: Shape.box(from: .init(-20, -20, -20), to: .init(20, 20, 30))))
+        let beside = Nerve(geometry: .init(mesh: Shape.box(from: .init(-1, -1, 10.5), to: .init(1, 1, 12))))
+        for nerves in [[around, beside], [beside, around]] {
+            c.nerves = nerves
+            guard case .measured(let nearest, _) = try report(c, catalog).summary(.nerve) else { return XCTFail() }
+            XCTAssertEqual(nearest.target.objectID, around.id)
+        }
+    }
     func testTracedNerveIsReportedAsALineNotAsTheCanalWall() throws {
         var (c, catalog) = try caseWithImplants([.identity])
         c.nerves = [Nerve(geometry: .init(transform: .init(translation: .init(0, 0, 13))),
@@ -254,6 +265,26 @@ final class ImplantClearanceTests: XCTestCase {
             func offset() -> Double { .random(in: -6...6, using: &rng) }
             let a = try SurfaceIndex(closed: .init(mesh: Shape.sphere(center: .init(offset(), offset(), offset()), radius: 2, rings: 6, sides: 8)))
             let b = try SurfaceIndex(closed: .init(mesh: Shape.sphere(center: .init(offset() + 9, offset(), offset()), radius: 3, rings: 6, sides: 8)))
+            var expected = Double.infinity
+            for s in a.triangles { for t in b.triangles { expected = min(expected, nearestPoints(s, t).distance) } }
+            XCTAssertEqual(try a.nearest(to: b).distance, expected, accuracy: 1e-12)
+        }
+    }
+    /// Forme irregolari: molte coppie di rami hanno limiti vicini al minimo, dove un taglio sbagliato si vede.
+    func testIndexedSearchEqualsExhaustiveSearchOnScatteredSolids() throws {
+        var rng = SeededGenerator(state: 99)
+        func scattered(_ shift: Double) throws -> SurfaceIndex {
+            var mesh = Mesh(vertices: [], triangles: [])
+            for _ in 0..<10 {
+                func at() -> Double { .random(in: -10...10, using: &rng) }
+                func side() -> Double { .random(in: 0.2...2, using: &rng) }
+                let p = LPSPoint(at() + shift, at(), at())
+                mesh = Shape.joined(mesh, Shape.box(from: p, to: .init(p.x + side(), p.y + side(), p.z + side())))
+            }
+            return try SurfaceIndex(closed: .init(mesh: mesh))
+        }
+        for _ in 0..<25 {
+            let a = try scattered(0), b = try scattered(12)
             var expected = Double.infinity
             for s in a.triangles { for t in b.triangles { expected = min(expected, nearestPoints(s, t).distance) } }
             XCTAssertEqual(try a.nearest(to: b).distance, expected, accuracy: 1e-12)

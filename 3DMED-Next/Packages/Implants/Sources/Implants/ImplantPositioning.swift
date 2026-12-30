@@ -11,7 +11,7 @@ public struct ImplantPlacement: Equatable, Sendable {
 }
 
 /// Relazione fra gli assi di due impianti. L'angolo è fra impianti, non fra MUA.
-public struct ImplantPair: Equatable, Sendable {
+public struct ImplantPair: Hashable, Sendable {
     public let first, second: UUID
     public let divergenceDegrees: Double
     public let platformDistanceMM, apexDistanceMM: Double
