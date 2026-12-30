@@ -41,3 +41,8 @@ Follow-up FaceScan: picking, percorso opaco e reset draft del nuovo caso; manten
 - Riutilizzato ImplantSections del branch codex/next-implants-sections nella viewport MPR condivisa di Esame e Impianti. Contorni assiali/coronali/sagittali/obliqui/trasversali; niente proiezione su panorex curvo. Evidenzia selezione; controlla identità e mesh nominale contro il catalogo locale, senza sostituire geometrie discordanti.
 - Test integrato sintetico per piano fisico LPS, movimento, undo e identità assente. Test Swift e build macOS non eseguiti.
 - Nessuna modifica ai cataloghi della PR #9. Barra, dima, registrazione generale e AI hanno motori già presenti ma richiedono collegamenti UI e gate propri; non dichiarati operativi.
+
+## UI MUA e registrazione generale
+- Anteprima MUA nella viewport unica: proxy nominali con ID di presentazione separati, non misurabili e non salvati; selezione 3D sospesa durante overlay, ricostruzione ricalcolata dal caso attivo.
+- Esame: pannello ICP generale (STL/OBJ/PLY con unità dichiarata), reperi su strati isolati, maschere dentali ed esclusioni esplicite, report RMS/medio/max e conferma tramite RegistrationPreview sul CaseStore. Nessun dato entra nel caso prima della conferma; la registrazione generale non acquisisce metadati persistenti di approvazione nello schema 1. Nessuna mappa cromatica residui né selezione grafica di regioni in questa revisione.
+- AI, barra e dima non ancora collegate: rispettivamente runtime/NIfTI, spalle MUA verificate e invalidazione supporto/parametri rimangono gate. Cataloghi PR #9 non toccati. UI macOS e test integrati non eseguiti.
