@@ -5,4 +5,5 @@ let package = Package(name: "Implants", platforms: [.macOS(.v14)],
     dependencies: [.package(path: "../Core")],
     targets: [.target(name: "Implants",
         dependencies: [.product(name: "Core", package: "Core")],
-        resources: [.process("Resources")])])
+        resources: [.process("Resources")]),
+        .testTarget(name: "ImplantsTests", dependencies: ["Implants", .product(name: "Core", package: "Core")])])
