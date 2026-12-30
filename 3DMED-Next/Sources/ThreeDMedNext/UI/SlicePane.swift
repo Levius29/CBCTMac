@@ -15,8 +15,8 @@ import Implants
     private enum DragKind {
         case click(CGPoint)
         case focus, pan, contrast
-        case archPoint(index: Int)
-        case nervePoint(id: UUID, index: Int)
+        case archPoint(index: Int, origin: LPSPoint, start: LPSPoint)
+        case nervePoint(id: UUID, index: Int, origin: LPSPoint, start: LPSPoint)
         case implant(Implant, start: LPSPoint, rotating: Bool)
     }
 
@@ -221,8 +221,12 @@ import Implants
     private func implant(at q: CGPoint, geometry: PaneGeometry) -> (Implant, Bool)? {
         let ordered = implants.sorted { a, _ in a.id == workspace.selectedObject }
         for implant in ordered {
-            guard let a = geometry.screen(implant.geometry.transform.translation)?.point,
-                  let b = geometry.screen(ImplantPlanning.apex(of: implant))?.point else { continue }
+            guard let top = geometry.screen(implant.geometry.transform.translation),
+                  let tip = geometry.screen(ImplantPlanning.apex(of: implant)) else { continue }
+            // Si prende solo ciò che la sezione attraversa: non un impianto proiettato da lontano.
+            let near = top.offsetMM * tip.offsetMM <= 0 || min(abs(top.offsetMM), abs(tip.offsetMM)) <= implant.diameterMM
+            guard near || implant.id == workspace.selectedObject else { continue }
+            let a = top.point, b = tip.point
             if hypot(b.x - q.x, b.y - q.y) <= 9 { return (implant, true) }
             let ab = CGPoint(x: b.x - a.x, y: b.y - a.y)
             let length = max(1, ab.x * ab.x + ab.y * ab.y)
@@ -247,8 +251,9 @@ import Implants
         case .distance, .angle: gesture = .click(e.point)
         case .arch:
             if viewer.draft.isEmpty, pane == .axial, let i = nearest(archControl, to: e.point, geometry: geometry),
-               let curve = workspace.store.value.archCurves.first {
-                viewer.editing = (curve.id, archControl); gesture = .archPoint(index: i)
+               let curve = workspace.store.value.archCurves.first, let start = geometry.world(e.point) {
+                let points = archControl
+                viewer.editing = (curve.id, points); gesture = .archPoint(index: i, origin: points[i], start: start)
             } else {
                 gesture = .click(e.point)
             }
@@ -256,8 +261,9 @@ import Implants
             if viewer.draft.isEmpty {
                 for nerve in workspace.store.value.nerves {
                     let points = nerveControl(nerve)
-                    if let i = nearest(points, to: e.point, geometry: geometry) {
-                        viewer.editing = (nerve.id, points); gesture = .nervePoint(id: nerve.id, index: i)
+                    if let i = nearest(points, to: e.point, geometry: geometry), let start = geometry.world(e.point) {
+                        viewer.editing = (nerve.id, points)
+                        gesture = .nervePoint(id: nerve.id, index: i, origin: points[i], start: start)
                         return
                     }
                 }
@@ -285,14 +291,11 @@ import Implants
             let step = max(1, viewer.windowWidth / 300)
             viewer.windowWidth = max(1, viewer.windowWidth + Double(e.delta.width) * step)
             viewer.windowCenter += Double(e.delta.height) * step
-        case .archPoint(let i), .nervePoint(_, let i):
+        case .archPoint(let i, let origin, let start), .nervePoint(_, let i, let origin, let start):
             guard var editing = viewer.editing, editing.points.indices.contains(i),
-                  var p = geometry.world(e.point) else { return }
-            // Il punto resta alla sua profondità: si muove solo nel piano della vista.
-            if let s = geometry.screen(editing.points[i]), let plane = geometry.plane {
-                p = p.moved(plane.normal, by: s.offsetMM)
-            }
-            editing.points[i] = p
+                  let now = geometry.world(e.point) else { return }
+            // Si applica lo spostamento, non la posizione: il punto resta alla sua profondità.
+            editing.points[i] = origin.adding(now.vector(from: start))
             viewer.editing = editing
         case .implant(let original, let start, let rotating):
             guard let now = geometry.world(e.point) else { return }
@@ -316,10 +319,14 @@ import Implants
     private func up(_ e: PointerEvent, geometry: PaneGeometry, grid: VolumeGrid) {
         defer { gesture = nil; viewer.editing = nil; viewer.implantPreview = nil }
         switch gesture {
-        case .archPoint:
-            if let editing = viewer.editing { workspace.setArch(editing.points) }
-        case .nervePoint(let id, _):
-            if let editing = viewer.editing { viewer.replaceNerve(id, points: editing.points, in: workspace) }
+        case .archPoint(let i, let origin, _):
+            if let editing = viewer.editing, editing.points.indices.contains(i), editing.points[i] != origin {
+                workspace.setArch(editing.points)
+            }
+        case .nervePoint(let id, let i, let origin, _):
+            if let editing = viewer.editing, editing.points.indices.contains(i), editing.points[i] != origin {
+                viewer.replaceNerve(id, points: editing.points, in: workspace)
+            }
         case .implant(let original, _, _):
             guard let preview = viewer.implantPreview, preview != original else { return }
             workspace.performStoreEdit { try ImplantPlanning.setPose(original.id, pose: preview.geometry.transform, store: &$0) }

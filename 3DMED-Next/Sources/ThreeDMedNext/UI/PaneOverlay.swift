@@ -60,11 +60,20 @@ struct PaneOverlay {
         if geometry.plane == nil {
             strokes.append(Stroke(path: Self.polyline(projected.map { $0.point }), color: Lime.nerve, width: 2))
         } else {
-            // Tratteggiato il percorso proiettato; pieno il punto in cui il canale taglia la sezione.
+            // Tratteggiato il percorso proiettato; anello dove il canale attraversa la sezione,
+            // tratto pieno dove ci corre dentro.
             strokes.append(Stroke(path: Self.polyline(projected.map { $0.point }), color: Lime.nerve.opacity(0.4), width: 1, dash: [4, 4]))
             let radius = CGFloat(ViewerState.nerveRadiusMM / geometry.mmPerPoint)
-            for hit in projected where abs(hit.offsetMM) < 0.4 {
-                strokes.append(Stroke(path: Self.dot(hit.point, radius: radius), color: Lime.nerve, width: 1.5))
+            for (a, b) in zip(projected, projected.dropFirst()) {
+                let inPlane = Double(hypot(b.point.x - a.point.x, b.point.y - a.point.y)) * geometry.mmPerPoint
+                let along = abs(a.offsetMM) < 0.6 && abs(b.offsetMM) < 0.6 && abs(b.offsetMM - a.offsetMM) < 0.3 * inPlane
+                if along {
+                    strokes.append(Stroke(path: Self.polyline([a.point, b.point]), color: Lime.nerve, width: 2))
+                } else if (a.offsetMM < 0) != (b.offsetMM < 0) {
+                    let t = CGFloat(a.offsetMM / (a.offsetMM - b.offsetMM))
+                    let hit = CGPoint(x: a.point.x + (b.point.x - a.point.x) * t, y: a.point.y + (b.point.y - a.point.y) * t)
+                    strokes.append(Stroke(path: Self.dot(hit, radius: radius), color: Lime.nerve, width: 1.5))
+                }
             }
         }
         if handles {

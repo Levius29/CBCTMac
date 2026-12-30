@@ -178,10 +178,9 @@ enum StudioPhase: String, CaseIterable, Identifiable {
             for k in -2...2 { rects[.cross(k)] = cell(CGFloat(k + 2) * 0.2, 0.76, 0.2, 0.24) }
             return rects
         case .implants:
-            let hasArch = !workspace.store.value.archCurves.isEmpty
             return [.axial: cell(0, 0, 0.34, 0.6), .buccolingual: cell(0.34, 0, 0.33, 0.6),
                     .mesiodistal: cell(0.67, 0, 0.33, 0.6),
-                    (hasArch ? PaneID.panorex : PaneID.coronal): cell(0, 0.6, 0.5, 0.4), .volume: cell(0.5, 0.6, 0.5, 0.4)]
+                    .panorex: cell(0, 0.6, 0.5, 0.4), .volume: cell(0.5, 0.6, 0.5, 0.4)]
         case .mua, .bar, .guide:
             return [.volume: full]
         }
@@ -196,7 +195,7 @@ enum StudioPhase: String, CaseIterable, Identifiable {
                         SlicePane(workspace: workspace, viewer: viewer, pane: pane)
                             .id(workspace.store.value.volume?.id)
                             .frame(width: r.width, height: r.height)
-                            .offset(x: r.minX, y: r.minY)
+                            .position(x: r.midX, y: r.midY)
                     }
                 }
                 // La vista 3D resta sempre la stessa, così il volume non viene ricaricato a ogni cambio di fase.
@@ -225,7 +224,8 @@ enum StudioPhase: String, CaseIterable, Identifiable {
                 }
             }
             .clipped()
-            .offset(x: r.minX, y: r.minY)
+            // Quando non serve va fuori schermo: una NSView trasparente prenderebbe comunque i clic.
+            .position(x: rect == nil ? -2000 : r.midX, y: rect == nil ? -2000 : r.midY)
             .opacity(rect == nil ? 0 : 1)
             .allowsHitTesting(rect != nil)
     }
