@@ -6,6 +6,7 @@
     "Neodent GM Surgical Manual 10135; https://www.straumann.com/content/dam/media-center/neodent/en/documents/manual/10135_neodent_gm_manual_en_xx_lr_surgical.pdf"
   ],
   "pending": [
+    "Alpha-Bio IH: esagono 2.45 mm nel disegno della connessione (p.18-19), 2.5 mm nelle tabelle d'ordine. Conservato 2.45, da chiedere al produttore.",
     "lunghezza reale degli impianti",
     "profondità della connessione",
     "profondità del filetto (entrambe); passo e principi Alpha-Bio",
@@ -6326,7 +6327,7 @@
       "connection": "IH",
       "surface": null,
       "diameter": {
-        "mm": "3.7N",
+        "mm": 3.7,
         "source": "AB, p.46-47; REF 1000; 3DMED-Next/Dati/impianti_mua.json"
       },
       "length": {
@@ -6368,7 +6369,7 @@
         "source": "AB p.18-19 del catalogo; Dati/impianti_mua.json"
       },
       "source": "AB, p.46-47; REF 1000; 3DMED-Next/Dati/impianti_mua.json",
-      "geometryNote": "Forma di catalogo: conico (classico). Solo consultazione: le quote documentate sono conservate in dimensions, ma nessun involucro abilitato per questa linea. Nessuna stima."
+      "geometryNote": "Diametro di catalogo «Ø 3.7N» (Narrow). Forma di catalogo: conico (classico). Solo consultazione: le quote documentate sono conservate in dimensions, ma nessun involucro abilitato per questa linea. Nessuna stima."
     },
     {
       "sku": "ABT-1001",
@@ -6378,7 +6379,7 @@
       "connection": "IH",
       "surface": null,
       "diameter": {
-        "mm": "3.7N",
+        "mm": 3.7,
         "source": "AB, p.46-47; REF 1001; 3DMED-Next/Dati/impianti_mua.json"
       },
       "length": {
@@ -6420,7 +6421,7 @@
         "source": "AB p.18-19 del catalogo; Dati/impianti_mua.json"
       },
       "source": "AB, p.46-47; REF 1001; 3DMED-Next/Dati/impianti_mua.json",
-      "geometryNote": "Forma di catalogo: conico (classico). Solo consultazione: le quote documentate sono conservate in dimensions, ma nessun involucro abilitato per questa linea. Nessuna stima."
+      "geometryNote": "Diametro di catalogo «Ø 3.7N» (Narrow). Forma di catalogo: conico (classico). Solo consultazione: le quote documentate sono conservate in dimensions, ma nessun involucro abilitato per questa linea. Nessuna stima."
     },
     {
       "sku": "ABT-1003",
@@ -6430,7 +6431,7 @@
       "connection": "IH",
       "surface": null,
       "diameter": {
-        "mm": "3.7N",
+        "mm": 3.7,
         "source": "AB, p.46-47; REF 1003; 3DMED-Next/Dati/impianti_mua.json"
       },
       "length": {
@@ -6472,7 +6473,7 @@
         "source": "AB p.18-19 del catalogo; Dati/impianti_mua.json"
       },
       "source": "AB, p.46-47; REF 1003; 3DMED-Next/Dati/impianti_mua.json",
-      "geometryNote": "Forma di catalogo: conico (classico). Solo consultazione: le quote documentate sono conservate in dimensions, ma nessun involucro abilitato per questa linea. Nessuna stima."
+      "geometryNote": "Diametro di catalogo «Ø 3.7N» (Narrow). Forma di catalogo: conico (classico). Solo consultazione: le quote documentate sono conservate in dimensions, ma nessun involucro abilitato per questa linea. Nessuna stima."
     },
     {
       "sku": "ABT-1018",
