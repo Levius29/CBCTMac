@@ -92,6 +92,13 @@ public struct RegistrationProposal: Sendable {
                   let i = value.scans.firstIndex(where: { $0 == intraoral }) else { throw FaceScanError.staleRegistration }
             value.scans[f].geometry.transform = faceFit.transform
             value.scans[i].geometry.transform = oralFit.transform
+            if face.kind == .facial && intraoral.kind == .intraoral {
+                value.faceAlignment=FaceAlignment(faceID:face.id,intraoralID:intraoral.id,volumeID:volume.id,
+                                                  oralRMSMM:oralFit.rmsMM,faceRMSMM:faceFit.rmsMM)
+                for j in value.scans.indices where value.scans[j].kind == .dentalProposal && value.scans[j].referenceScanID == intraoral.id {
+                    value.scans[j].geometry.transform=oralFit.transform
+                }
+            }
         }
     }
 }
