@@ -26,16 +26,41 @@ final class CoreMUAAdapterTests: XCTestCase {
     }
     func testBundledCatalog() throws {
         let c=try MUACatalog.bundled().planning
-        XCTAssertEqual(c.items.count,32)
-        XCTAssertEqual(Set(c.items.map(\.id)).count,32)
+        XCTAssertEqual(c.items.count,80)
+        XCTAssertEqual(Set(c.items.map(\.id)).count,80)
         let cs=try A.pose(of:implant(),resolve:resolve)
         let items=c.compatible(with:cs)
         XCTAssertEqual(items.count,16)
         XCTAssertTrue(items.allSatisfy {$0.connection.interface=="CS"})
         XCTAssertEqual(Set(items.filter {$0.diameterMM==3.5}.map(\.angleDegrees)),[0])
         XCTAssertEqual(Set(items.filter {$0.angleDegrees==30}.map(\.cuffHeightMM)),[1.5,2.5,3.5])
-        XCTAssertFalse(c.items.contains {$0.cuffHeightMM==0.75})
+        XCTAssertEqual(c.items.filter { $0.cuffHeightMM == 0.75 }.count, 6)
+        XCTAssertTrue(c.items.filter { $0.cuffHeightMM == 0.75 }.allSatisfy { !$0.isSelectable })
+        XCTAssertFalse(items.contains { $0.cuffHeightMM == 0.75 })
+        XCTAssertThrowsError(try c.axis(for: P.Selection(implantID:cs.id,connection:cs.connection,itemID:"ABT-MUA-5707",index:0),on:cs,indexing:.init()))
+        let angled = try XCTUnwrap(c.items.first { $0.id == "ABT-MUA-5681" })
+        XCTAssertEqual(angled.longSideHeightMM, 2.9)
+        XCTAssertTrue(angled.torqueNote?.contains("20 Ncm") == true)
+        XCTAssertTrue(angled.torqueNote?.contains("30 Ncm") == true)
+        let neo = try XCTUnwrap(c.items.first { $0.id == "NEO-MUA-115.275" })
+        XCTAssertEqual(neo.longSideHeightMM, 2.9)
+        XCTAssertEqual(neo.diameterMM, 4.8)
+        XCTAssertTrue(neo.isSelectable)
+        XCTAssertFalse(try XCTUnwrap(c.items.first { $0.id == "NEO-MUA-115.281" }).isSelectable)
         XCTAssertTrue(c.items.filter {$0.connection.interface=="CHC" && $0.angleDegrees>0}.allSatisfy(P.suppressTorque))
+    }
+    func testNeodentAndNiNAIdentity() throws {
+        let catalog = try MUACatalog.bundled().planning
+        let i = implant()
+        let neo = try A.pose(of:i) { sku in
+            .init(sku:sku,manufacturer:"Neodent",family:"Helix GM",connection:"GM",diameterMM:3.75,lengthMM:8)
+        }
+        XCTAssertEqual(catalog.compatible(with:neo).count,18)
+        XCTAssertTrue(catalog.compatible(with:neo).allSatisfy { $0.connection.manufacturer == "Neodent" })
+        let nina = try A.pose(of:i) { sku in
+            .init(sku:sku,manufacturer:"Alpha-Bio Tec.",family:"MultiNeO NiNA",connection:"CS",diameterMM:3.75,lengthMM:8)
+        }
+        XCTAssertEqual(catalog.compatible(with:nina).count,16)
     }
     func testActualCorePoseThirtyDegreeCorrection() throws {
         let c=try MUACatalog.bundled().planning
