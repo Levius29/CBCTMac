@@ -10,7 +10,7 @@ La precedente directory 3DMEDNext/Implants è un prototipo isolato e non è il p
 - Neodent Helix GM: 38 combinazioni dimensionali, 76 REF distinti Acqua/NeoPoros.
 - Totale 100 REF. I codici interni sono prefissati ABT-/NEO-; reference è il codice commerciale.
 - Nessun MUA, nessuna linea NiNA o IH, nessuna combinazione non tabulata.
-- Il JSON originale impianti_mua.json non è stato trovato sul branch; queste sono trascrizioni delle fonti pubbliche, non un merge con il JSON mancante.
+- Il file `impianti_mua.json` (cataloghi ufficiali) è ora in `3DMED-Next/Dati/`. Dal confronto: REF 1948, quota B corretta da 3.55 a 3.5 (Product Catalog R20/07.2026, p. 28). Le altre voci condivise coincidono per diametro, lunghezza e quote.
 
 ## Provenienza e limiti
 Alpha-Bio Tec., MultiNeO Implant System, pp. 14–15: https://www.medina-bio.com/files/2021_Prod_Catalogues/MultiNeO_Implant-system-brochure.pdf.

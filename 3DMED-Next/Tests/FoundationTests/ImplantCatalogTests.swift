@@ -14,7 +14,7 @@ final class ImplantCatalogTests: XCTestCase {
         let a = try c.entry(sku: "ABT-1948")
         XCTAssertEqual(a.diameter.mm, 4.2)
         XCTAssertEqual(a.length.mm, 8)
-        XCTAssertEqual(a.apicalOuterDiameter?.mm, 3.55)
+        XCTAssertEqual(a.apicalOuterDiameter?.mm, 3.5)
         XCTAssertEqual(a.dimensions["D"]?.mm, 3.1)
         XCTAssertEqual(a.coronalOuterDiameter?.mm, 4.2)
         XCTAssertEqual(try c.entry(sku: "ABT-1940").apicalOuterDiameter?.mm, 3.3)

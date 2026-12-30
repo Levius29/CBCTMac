@@ -9,7 +9,7 @@
     "https://shop.straumann.com/neodent/di/en_di/Implant-Lines/Grand-Morse/GM-Implants/Neodent-GM-Helix-Acqua-Implant/p/base_neo_gmhelixacquaimplant"
   ],
   "pending": [
-    "impianti_mua.json originale non presente nel repository; riconciliare se viene pubblicato.",
+    "Integrare il resto di 3DMED-Next/Dati/impianti_mua.json (NiNA, altre linee, misure di connessione).",
     "Quote esterne specifiche per REF Helix GM; altre famiglie Neodent non richieste esplicitamente."
   ],
   "entries": [
@@ -273,8 +273,8 @@
         "source": "Alpha-Bio Tec., MultiNeO Implant System, Ordering Information, p. 15, REF 1948, https://www.medina-bio.com/files/2021_Prod_Catalogues/MultiNeO_Implant-system-brochure.pdf#page=15; A"
       },
       "apicalOuterDiameter": {
-        "mm": 3.55,
-        "source": "Alpha-Bio Tec., MultiNeO Implant System, Ordering Information, p. 15, REF 1948, https://www.medina-bio.com/files/2021_Prod_Catalogues/MultiNeO_Implant-system-brochure.pdf#page=15; B"
+        "mm": 3.5,
+        "source": "Alpha-Bio Tec., Product Catalog 995-0119 R20/07.2026, p. 28, REF 1948, https://p.widencdn.net/ogit3p/Product_catalog; B"
       },
       "dimensions": {
         "A": {
@@ -282,8 +282,8 @@
           "source": "Alpha-Bio Tec., MultiNeO Implant System, Ordering Information, p. 15, REF 1948, https://www.medina-bio.com/files/2021_Prod_Catalogues/MultiNeO_Implant-system-brochure.pdf#page=15; A"
         },
         "B": {
-          "mm": 3.55,
-          "source": "Alpha-Bio Tec., MultiNeO Implant System, Ordering Information, p. 15, REF 1948, https://www.medina-bio.com/files/2021_Prod_Catalogues/MultiNeO_Implant-system-brochure.pdf#page=15; B"
+          "mm": 3.5,
+          "source": "Alpha-Bio Tec., Product Catalog 995-0119 R20/07.2026, p. 28, REF 1948, https://p.widencdn.net/ogit3p/Product_catalog; B"
         },
         "C": {
           "mm": 1.8,
