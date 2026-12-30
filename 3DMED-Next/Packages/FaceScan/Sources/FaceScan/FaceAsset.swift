@@ -107,7 +107,7 @@ public enum FaceAssetStore {
     public static func insert(_ face: TexturedFace, name: String, into store: inout CaseStore,
                               directory: URL) throws -> UUID {
         let id=UUID(), asset=try FaceAsset(face:face,scanID:id)
-        let scan=Scan(geometry:Object3D(id:id,mesh:face.mesh),name:name,localAsset:asset.filename)
+        let scan=Scan(geometry:Object3D(id:id,mesh:face.mesh),name:name,localAsset:asset.filename,kind:.facial)
         try save(asset,to:directory)
         do { try store.edit { $0.scans.append(scan) } }
         catch {
