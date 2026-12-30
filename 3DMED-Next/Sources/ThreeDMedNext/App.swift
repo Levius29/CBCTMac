@@ -7,7 +7,12 @@ import UniformTypeIdentifiers
 import Scene3D
 import Metal
 import Imaging
+import FaceScan
 
+
+enum FacePickMode: String, CaseIterable {
+    case combined="Tutti gli strati", oral="Intraorale", face="Volto", cbct="TAC"
+}
 @MainActor final class Workspace: ObservableObject {
     @Published private(set) var store: CaseStore
     @Published var error: String?
@@ -15,10 +20,113 @@ import Imaging
     @Published var selectedObject: UUID?
     @Published private(set) var loading = false
     private var images: [UUID:DICOMImporter.Result] = [:]
+    @Published private(set) var faceAssets: [UUID:FaceAsset] = [:]
+    @Published var facePickMode: FacePickMode = .combined
+    @Published var facialOpacity=1.0
+    @Published var oralOpacity=1.0
+    @Published var proposalOpacity=1.0
+    var facial: Scan? {store.value.scans.first{$0.kind == .facial}}
+    var oral: Scan? {store.value.scans.first{$0.kind == .intraoral}}
+    var registrationAvailable: Bool { exam != nil && facial != nil && oral != nil }
+    func resetFacePresentation() {facePickMode = .combined;facialOpacity=1;oralOpacity=1;proposalOpacity=1}
+    func importFacial(scale: Double) {
+        guard !loading,facial == nil else{return}
+        let folder=NSOpenPanel();folder.canChooseFiles=false;folder.canChooseDirectories=true
+        folder.prompt="Scegli cartella OBJ e texture"
+        guard folder.runModal() == .OK,let directory=folder.url else{return}
+        let scoped=directory.startAccessingSecurityScopedResource()
+        defer {if scoped{directory.stopAccessingSecurityScopedResource()}}
+        let panel=NSOpenPanel();panel.directoryURL=directory;panel.allowedContentTypes=[UTType(filenameExtension:"obj") ?? .data]
+        guard panel.runModal() == .OK,let url=panel.url else{return}
+        do {
+            guard url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL == directory.resolvingSymlinksInPath().standardizedFileURL else {
+                throw CaseError.invalid("Scegli un OBJ nella cartella autorizzata")
+            }
+            let face=try TexturedOBJ.load(url,millimetresPerUnit:scale)
+            let id=UUID(),asset=try FaceAsset(face:face,scanID:id)
+            try asset.validateImages()
+            let scan=Scan(geometry:Object3D(id:id,mesh:face.mesh),name:"Scansione facciale",localAsset:asset.filename,kind:.facial)
+            try store.edit{$0.scans.append(scan)}
+            faceAssets[id]=asset;facePickMode = .face
+        } catch {self.error=error.localizedDescription}
+    }
+    func importDental(kind: ScanKind,scale: Double) {
+        guard !loading,kind == .intraoral || kind == .dentalProposal else{return}
+        guard kind != .intraoral || oral == nil else{return}
+        guard kind != .dentalProposal || oral != nil else{return}
+        let panel=NSOpenPanel();panel.allowedContentTypes=["stl","obj"].compactMap{UTType(filenameExtension:$0)}
+        guard panel.runModal() == .OK,let url=panel.url else{return}
+        do {
+            let mesh=try DentalMeshImport.load(url,millimetresPerUnit:scale)
+            let ref=kind == .dentalProposal ? oral:nil
+            let scan=Scan(geometry:Object3D(mesh:mesh,transform:ref?.geometry.transform ?? .identity),
+                          name:kind == .intraoral ? "Scansione intraorale":"Proposta dentale (frame IOS)",
+                          kind:kind,referenceScanID:ref?.id)
+            try store.edit{$0.scans.append(scan)}
+            facePickMode=kind == .intraoral ? .oral:.combined
+        } catch {self.error=error.localizedDescription}
+    }
+    func removeScan(_ id: UUID) {
+        edit { c in c.scans.removeAll{$0.id == id || $0.referenceScanID == id} }
+        selectedObject=nil;focusLPS=nil
+    }
+    func applyFaceFit(_ fit: PendingFaceFit, landmarkLimit: Double, icpLimit: Double) {
+        do {
+            try fit.apply(to:&store,landmarkLimit:landmarkLimit,icpLimit:icpLimit)
+            facePickMode = .combined
+        }catch{self.error=error.localizedDescription}
+    }
+    func pickedPoint(for mode: FacePickMode) throws -> LPSPoint {
+        guard facePickMode == mode, let p=focusLPS else{throw CaseError.invalid("Seleziona un punto nello strato richiesto")}
+        if mode == .cbct {
+            guard selectedObject == nil,exam != nil else{throw CaseError.invalid("Seleziona un punto TAC")}
+            return p
+        }
+        let scan=mode == .face ? facial:oral
+        guard let scan,selectedObject == scan.id else{throw CaseError.invalid("Seleziona un punto della scansione richiesta")}
+        let t=scan.geometry.transform
+        let inverse=RigidTransform(qx:-t.qx,qy:-t.qy,qz:-t.qz,qw:t.qw)
+        return inverse.applying(to:.init(p.x-t.translation.x,p.y-t.translation.y,p.z-t.translation.z))
+    }
+    func selectPickMode(_ mode: FacePickMode) {
+        facePickMode=mode;focusLPS=nil;selectedObject=nil
+    }
+    /// Material batches are render-only; no case mutations and no duplicate scan rendering.
+    var sceneItems: [SceneItem] {
+        let c=store.value
+        let tagged=Set(c.scans.filter{$0.kind != nil}.map(\.id))
+        var items=facePickMode == .combined ? SceneItem.items(in:c).filter{!tagged.contains($0.geometry.id)}:[]
+        let accepted=c.faceAlignment
+        if let face=facial,let asset=faceAssets[face.id],
+           facePickMode == .face || (facePickMode == .combined && accepted?.faceID == face.id) {
+            var groups:[String:[Int]] = [:]
+            for (i,name) in asset.materialNames.enumerated(){groups[name,default:[]].append(i)}
+            for name in groups.keys.sorted() {
+                guard let indices=groups[name],let texture=asset.textures[name] else{continue}
+                let mesh=Mesh(vertices:asset.mesh.vertices,triangles:indices.map{asset.mesh.triangles[$0]})
+                let uv=indices.flatMap { i -> [SIMD2<Double>] in
+                    let t=asset.uvTriangles[i]
+                    return [t.a,t.b,t.c].map{SIMD2(asset.coordinates[$0].u,asset.coordinates[$0].v)}
+                }
+                let geo=Object3D(id:face.id,mesh:mesh,transform:face.geometry.transform)
+                items.append(SceneItem(geo,color:.init(1,1,1,facePickMode == .face ? 1:Float(facialOpacity)),
+                    material:SceneTextureMaterial(diffuseImage:texture,uv:uv)))
+            }
+        }
+        if let oral,facePickMode == .oral || (facePickMode == .combined && accepted?.intraoralID == oral.id) {
+            items.append(SceneItem(oral.geometry,color:.init(0.82,0.84,0.85,facePickMode == .oral ? 1:Float(oralOpacity))))
+        }
+        if facePickMode == .combined,let oral,accepted?.intraoralID == oral.id {
+            for proposal in c.scans where proposal.kind == .dentalProposal && proposal.referenceScanID == oral.id && proposal.geometry.transform == oral.geometry.transform {
+                items.append(SceneItem(proposal.geometry,color:.init(1,0.95,0.78,Float(proposalOpacity))))
+            }
+        }
+        return items
+    }
     var exam: DICOMImporter.Result? { store.value.volume.flatMap { images[$0.id] } }
-    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();focusLPS=nil;selectedObject=nil }
+    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();resetFacePresentation();focusLPS=nil;selectedObject=nil }
     func importDICOM() {
-        guard !loading,store.value.volume == nil else{return}
+        guard !loading,exam == nil else{return}
         let panel=NSOpenPanel();panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=true
         guard panel.runModal() == .OK else{return};let urls=panel.urls;loading=true
         Task { do {
@@ -44,10 +152,44 @@ import Imaging
         guard !loading else{return}
         let panel = NSOpenPanel(); panel.allowedContentTypes = [.json]; panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do { store = try CaseStore(CaseJSON.load(from: url)); images.removeAll();focusLPS=nil;selectedObject=nil } catch { self.error = error.localizedDescription }
+        do {
+            let candidate=try CaseJSON.load(from:url)
+            var assets:[UUID:FaceAsset]=[:]
+            let faces=candidate.scans.filter{$0.kind == .facial || $0.localAsset?.hasSuffix(".faceasset") == true}
+            if !faces.isEmpty {
+                let folder=NSOpenPanel();folder.canChooseFiles=false;folder.canChooseDirectories=true
+                folder.directoryURL=url.deletingLastPathComponent();folder.prompt="Apri cartella degli asset"
+                guard folder.runModal() == .OK,let dir=folder.url else{return}
+                let scoped=dir.startAccessingSecurityScopedResource()
+                defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
+                for scan in faces {assets[scan.id]=try FaceAssetStore.load(for:scan,from:dir)}
+            }
+            store=try CaseStore(candidate);faceAssets=assets;images.removeAll()
+            resetFacePresentation();focusLPS=nil;selectedObject=nil
+        } catch { self.error = error.localizedDescription }
     }
     func save() {
         if store.value.volume != nil { let alert=NSAlert();alert.messageText="Salvataggio solo dei metadati";alert.informativeText="I voxel DICOM non vengono salvati in questa versione e non saranno disponibili alla riapertura.";alert.addButton(withTitle:"Continua");alert.addButton(withTitle:"Annulla");guard alert.runModal() == .alertFirstButtonReturn else{return} }
+        let faces=store.value.scans.filter{$0.kind == .facial || $0.localAsset?.hasSuffix(".faceasset") == true}
+        if !faces.isEmpty {
+            let folder=NSOpenPanel();folder.canChooseFiles=false;folder.canChooseDirectories=true;folder.canCreateDirectories=true
+            folder.prompt="Salva caso in cartella locale"
+            guard folder.runModal() == .OK,let dir=folder.url else{return}
+            let scoped=dir.startAccessingSecurityScopedResource()
+            defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
+            do {
+                let url=dir.appendingPathComponent("caso-"+store.value.id.uuidString.lowercased()+".3dmed.json")
+                for scan in faces {
+                    guard let asset=faceAssets[scan.id] else{throw CaseError.invalid("Asset facciale mancante")}
+                    try asset.validate(for:scan)
+                    if FileManager.default.fileExists(atPath:dir.appendingPathComponent(asset.filename).path) {
+                        guard try FaceAssetStore.load(for:scan,from:dir)==asset else{throw CaseError.invalid("Asset esistente differente")}
+                    } else {try FaceAssetStore.save(asset,to:dir)}
+                }
+                try CaseJSON.save(store.value,to:url)
+            }catch{self.error=error.localizedDescription}
+            return
+        }
         let panel = NSSavePanel(); panel.allowedContentTypes = [.json]; panel.nameFieldStringValue = "caso.3dmed.json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try CaseJSON.save(store.value, to: url) } catch { self.error = error.localizedDescription }
@@ -110,6 +252,9 @@ private struct WorkspaceView: View {
             TextField("Nome caso", text: Binding(get: { workspace.store.value.name }, set: { name in workspace.edit { $0.name = name } }))
             Text(c.volume?.name ?? "Nessun volume caricato")
             Text("DICOM in memoria: \(workspace.exam == nil ? "non disponibile" : "disponibile")").foregroundStyle(.secondary)
+            if workspace.exam == nil {Button("Importa / ricarica TAC…"){workspace.importDICOM()}.disabled(workspace.loading)}
+            Divider()
+            FaceExamControls(workspace:workspace)
         case .teeth:
             Text("Denti: \(c.teeth.count) · Segmenti: \(c.segmentedStructures.count)")
             Text("Segmentazione e modifica: da implementare").foregroundStyle(.secondary)
@@ -173,7 +318,13 @@ private struct WorkspaceView: View {
                 Spacer()
                 if let p=workspace.focusLPS {Text(String(format:"LPS %.1f / %.1f / %.1f mm",p.x,p.y,p.z)).monospacedDigit()}
             }.font(.caption)
-            MetalViewport(volume:displayVolume,volumeID:displayID,items:SceneItem.items(in:workspace.store.value),opacity:opacity,threshold:threshold,clip:clip,preset:preset,presetRevision:revision,focus:$workspace.focusLPS,selected:$workspace.selectedObject,onError:{loadError=$0})
+            MetalViewport(volume:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayVolume:nil,volumeID:(workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayID:nil,items:workspace.sceneItems,opacity:workspace.facePickMode == .cbct ? 1:opacity,threshold:threshold,clip:clip,preset:preset,presetRevision:revision,focus:$workspace.focusLPS,selected:$workspace.selectedObject,onError:{loadError=$0})
+            if workspace.facePickMode == .combined && workspace.facial != nil {
+                HStack {Text("Volto");Slider(value:$workspace.facialOpacity,in:0...1)
+                    Text("IOS");Slider(value:$workspace.oralOpacity,in:0...1)
+                    Text("Proposta");Slider(value:$workspace.proposalOpacity,in:0...1)}
+                    .font(.caption)
+            }
             if let loadError {Text(loadError).foregroundStyle(.orange).font(.caption)}
             if workspace.exam == nil {Text("Nessuna CBCT disponibile · solo mesh del caso").font(.caption).foregroundStyle(.secondary)}
         }.padding(8)

@@ -7,13 +7,14 @@ Prototipo di sviluppo, non per uso clinico o fabbricazione. Base 10c96ba564ddc23
 | codex/next-implants-sections | `31702caccd2709ebbf1ac97be381a082f5366736` |
 | codex/next-registration | `83456a931aac001ca8ce64fcbcc4eb8587bea758` |
 | codex/3dmed-next-prosthetics-mua | `10e40cc7c10086c71992c336bd7893dce7307a43` |
-| feature/facescan | `11bda7c741fdf785f910ff10f665afdeb8ecff3a` |
+| feature/facescan | `b4c7901bd579b5827ad7a3e62e0d944ab051751d` |
 | feature/guide | `5a101fd2ca8bf9ff16b2698a169ea76cba28868a` |
 | feature/prosthetics-bar | `9470cb237734597c2171d8769ad2c38cea82dc5f` |
 | feature/segmentation | `c6c7e873433cb846f5a814c7b45ed3a15f857bec` |
 | integration/3dmed-next | `9feb0ad5a1b3aa9a5f5bef1aaed08c494d29ea68` |
 
 ## Risoluzione
+- App.swift: combinati controlli facciali, viewport e persistenza asset con pannello implantare e mutation boundary condiviso. Build macOS ancora da verificare.
 - Manifest Prosthetics unificato: risorse MUA, test MUA e test barra.
 - Contratto aggiornato per FaceScan e per i campi opzionali schema 1 già introdotti dal relativo branch.
 - Directory canonica: 3DMED-Next. La directory storica senza trattino non viene modificata né usata per la build.
