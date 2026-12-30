@@ -14,6 +14,16 @@ enum Lime {
     static let nerve = Color(red: 0.72, green: 0.42, blue: 1.0)
 }
 
+/// Riquadro arrotondato con intestazione, come nei mockup.
+struct PaneCard: ViewModifier {
+    var active = false
+    func body(content: Content) -> some View {
+        content.background(Lime.background)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(active ? Lime.accent : Lime.line, lineWidth: active ? 2 : 1))
+    }
+}
+
 /// Bottone pieno lime per l'azione principale, grigio per le altre.
 struct LimeButtonStyle: ButtonStyle {
     var filled = false

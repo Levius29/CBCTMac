@@ -26,16 +26,25 @@ struct PaneOverlay {
     mutating func crosshair(_ focus: LPSPoint, pane: PaneID, geometry: PaneGeometry, size: CGSize) {
         guard let q = geometry.screen(focus)?.point else { return }
         let gap: CGFloat = 10
-        var path = Path()
-        path.move(to: CGPoint(x: q.x, y: 0)); path.addLine(to: CGPoint(x: q.x, y: q.y - gap))
-        path.move(to: CGPoint(x: q.x, y: q.y + gap)); path.addLine(to: CGPoint(x: q.x, y: size.height))
+        var upright = Path()
+        upright.move(to: CGPoint(x: q.x, y: 0)); upright.addLine(to: CGPoint(x: q.x, y: q.y - gap))
+        upright.move(to: CGPoint(x: q.x, y: q.y + gap)); upright.addLine(to: CGPoint(x: q.x, y: size.height))
+        var level = Path()
         if pane == .panorex {
-            path.move(to: CGPoint(x: q.x - gap, y: q.y)); path.addLine(to: CGPoint(x: q.x + gap, y: q.y))
+            level.move(to: CGPoint(x: q.x - gap, y: q.y)); level.addLine(to: CGPoint(x: q.x + gap, y: q.y))
         } else {
-            path.move(to: CGPoint(x: 0, y: q.y)); path.addLine(to: CGPoint(x: q.x - gap, y: q.y))
-            path.move(to: CGPoint(x: q.x + gap, y: q.y)); path.addLine(to: CGPoint(x: size.width, y: q.y))
+            level.move(to: CGPoint(x: 0, y: q.y)); level.addLine(to: CGPoint(x: q.x - gap, y: q.y))
+            level.move(to: CGPoint(x: q.x + gap, y: q.y)); level.addLine(to: CGPoint(x: size.width, y: q.y))
         }
-        strokes.append(Stroke(path: path, color: Lime.reference.opacity(0.55), width: 0.8))
+        // Ogni linea ha il colore del piano che rappresenta: sagittale lime, coronale arancio, assiale bianco.
+        let colors: (upright: Color, level: Color)
+        switch pane {
+        case .axial: colors = (Lime.accent, Lime.reference)
+        case .coronal: colors = (Lime.accent, Color.white)
+        default: colors = (Lime.reference, Color.white)
+        }
+        strokes.append(Stroke(path: upright, color: colors.upright.opacity(0.75), width: 0.9))
+        strokes.append(Stroke(path: level, color: colors.level.opacity(0.75), width: 0.9))
     }
 
     /// Arcata sull'assiale: curva, punti da correggere e posizione delle sezioni.
@@ -54,7 +63,7 @@ struct PaneOverlay {
         strokes.append(Stroke(path: Self.polyline([a, b]), color: Color.white.opacity(0.8), width: 1))
     }
 
-    mutating func nerve(_ control: [LPSPoint], geometry: PaneGeometry, handles: Bool) {
+    mutating func nerve(_ control: [LPSPoint], radiusMM: Double, geometry: PaneGeometry, handles: Bool) {
         let curve = SmoothCurve.through(control, samplesPerSpan: 12)
         let projected = curve.compactMap { geometry.screen($0) }
         if geometry.plane == nil {
@@ -63,7 +72,7 @@ struct PaneOverlay {
             // Tratteggiato il percorso proiettato; anello dove il canale attraversa la sezione,
             // tratto pieno dove ci corre dentro.
             strokes.append(Stroke(path: Self.polyline(projected.map { $0.point }), color: Lime.nerve.opacity(0.4), width: 1, dash: [4, 4]))
-            let radius = CGFloat(ViewerState.nerveRadiusMM / geometry.mmPerPoint)
+            let radius = CGFloat(radiusMM / geometry.mmPerPoint)
             for (a, b) in zip(projected, projected.dropFirst()) {
                 let inPlane = Double(hypot(b.point.x - a.point.x, b.point.y - a.point.y)) * geometry.mmPerPoint
                 let along = abs(a.offsetMM) < 0.6 && abs(b.offsetMM) < 0.6 && abs(b.offsetMM - a.offsetMM) < 0.3 * inPlane

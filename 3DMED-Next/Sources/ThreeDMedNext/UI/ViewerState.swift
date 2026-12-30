@@ -18,7 +18,7 @@ enum PaneID: Hashable {
         case .panorex: return "Panoramica"
         case .buccolingual: return "Vestibolo-linguale"
         case .mesiodistal: return "Mesio-distale"
-        case .cross(let k): return k == 0 ? "Sezione" : String(format: "%+.1f mm", Double(k) * ViewerState.crossSpacingMM)
+        case .cross: return "Sezione"
         }
     }
 }
@@ -68,8 +68,12 @@ struct ScreenMeasure: Identifiable {
 
 /// Stato di sola visualizzazione. I dati clinici restano in CaseStore.
 @MainActor final class ViewerState: ObservableObject {
-    nonisolated static let crossSpacingMM = 1.5
-    nonisolated static let nerveRadiusMM = 1.4
+    /// Raggio del canale dentro la superficie salvata: ogni nervo tiene il suo.
+    nonisolated static func radius(of nerve: Nerve) -> Double {
+        guard let edge = nerve.geometry.mesh?.vertices.first, let start = nerve.points.first,
+              let r = Measurements.distanceMM(edge, start), r > 0 else { return 1.4 }
+        return r
+    }
 
     @Published var tool: ViewerTool = .navigate { didSet { if tool != oldValue { draft = [] } } }
     @Published var windowCenter = 0.0
@@ -85,6 +89,10 @@ struct ScreenMeasure: Identifiable {
     @Published var implantPreview: Implant?
     @Published var measures: [ScreenMeasure] = []
     @Published var slabMM = 8.0
+    /// Distanza in mm tra le sezioni trasversali affiancate.
+    @Published var crossSpacing = 2.0
+    /// Diametro dei nervi che si tracciano da ora, in mm.
+    @Published var nerveDiameter = 2.8
     @Published var sku = ""
     @Published var jaw: ImplantJaw = .mandible
     let catalog: ImplantCatalog?

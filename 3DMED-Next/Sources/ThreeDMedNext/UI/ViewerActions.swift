@@ -6,9 +6,9 @@ import Implants
 
 /// Le conferme passano tutte dal CaseStore, così Annulla e Ripristina valgono anche qui.
 extension ViewerState {
-    private func canal(id: UUID, points: [LPSPoint]) -> Object3D? {
+    private func canal(id: UUID, points: [LPSPoint], radiusMM: Double) -> Object3D? {
         let path = SmoothCurve.through(points, samplesPerSpan: 8)
-        guard let mesh = Tube.mesh(along: path, radiusMM: Self.nerveRadiusMM) else { return nil }
+        guard let mesh = Tube.mesh(along: path, radiusMM: radiusMM) else { return nil }
         return Object3D(id: id, mesh: mesh)
     }
 
@@ -19,13 +19,14 @@ extension ViewerState {
     }
 
     func saveNerve(in workspace: Workspace) {
-        guard let geometry = canal(id: UUID(), points: draft) else { return }
+        guard let geometry = canal(id: UUID(), points: draft, radiusMM: nerveDiameter / 2) else { return }
         let nerve = Nerve(geometry: geometry, points: draft)
         if workspace.performStoreEdit({ store in try store.edit { $0.nerves.append(nerve) } }) { draft = [] }
     }
 
     func replaceNerve(_ id: UUID, points: [LPSPoint], in workspace: Workspace) {
-        guard let geometry = canal(id: id, points: points) else { return }
+        guard let old = workspace.store.value.nerves.first(where: { $0.id == id }),
+              let geometry = canal(id: id, points: points, radiusMM: Self.radius(of: old)) else { return }
         workspace.performStoreEdit { store in
             try store.edit { c in
                 guard let i = c.nerves.firstIndex(where: { $0.id == id }) else { return }

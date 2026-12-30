@@ -7,6 +7,16 @@ import Implants
 enum StudioPhase: String, CaseIterable, Identifiable {
     case exam = "Esame", teeth = "Denti", implants = "Impianti", mua = "MUA", bar = "Barra", guide = "Dima"
     var id: String { rawValue }
+    var symbol: String {
+        switch self {
+        case .exam: return "cube"
+        case .teeth: return "mouth"
+        case .implants: return "screwdriver"
+        case .mua: return "cylinder.split.1x2"
+        case .bar: return "point.3.connected.trianglepath.dotted"
+        case .guide: return "shippingbox"
+        }
+    }
     var tools: [ViewerTool] {
         switch self {
         case .exam: return [.navigate, .pan, .contrast, .distance, .angle]
@@ -27,11 +37,13 @@ enum StudioPhase: String, CaseIterable, Identifiable {
     init(workspace: Workspace) { self.workspace = workspace }
 
     private static let slicePanes: [PaneID] = [.axial, .coronal, .sagittal, .panorex, .buccolingual, .mesiodistal]
-        + (-2...2).map { PaneID.cross($0) }
+        + (-1...1).map { PaneID.cross($0) }
 
     var body: some View {
         VStack(spacing: 0) {
             topBar
+            Rectangle().fill(Lime.line).frame(height: 1)
+            phaseTabs
             Rectangle().fill(Lime.line).frame(height: 1)
             HStack(spacing: 0) {
                 if !phase.tools.isEmpty { toolRail }
@@ -66,15 +78,20 @@ enum StudioPhase: String, CaseIterable, Identifiable {
     // MARK: - Barre
 
     private var topBar: some View {
-        HStack(spacing: 8) {
-            Text("3DMED").font(.system(size: 15, weight: .heavy)).foregroundStyle(Lime.accent)
-            fileButtons
-            undoButtons
-            TextField("Nome caso", text: caseName).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
-            Spacer(minLength: 8)
-            phaseTabs
+        ZStack {
+            HStack(spacing: 7) {
+                Image(systemName: "square.3.layers.3d").foregroundStyle(Lime.accent)
+                Text("3DMED Next")
+            }
+            .font(.system(size: 17, weight: .bold))
+            HStack(spacing: 8) {
+                fileButtons
+                undoButtons
+                Spacer(minLength: 160)
+                TextField("Nome caso", text: caseName).textFieldStyle(.roundedBorder).frame(maxWidth: 170)
+            }
         }
-        .padding(.horizontal, 12).frame(height: 50).background(Lime.surface)
+        .padding(.horizontal, 12).frame(height: 46).background(Lime.surface)
     }
 
     private var caseName: Binding<String> {
@@ -82,11 +99,22 @@ enum StudioPhase: String, CaseIterable, Identifiable {
     }
 
     private var phaseTabs: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 0) {
             ForEach(StudioPhase.allCases) { item in
-                Button(item.rawValue) { phase = item }.buttonStyle(LimeButtonStyle(filled: phase == item))
+                Button { phase = item } label: {
+                    Label(item.rawValue, systemImage: item.symbol)
+                        .font(.system(size: 13, weight: .semibold))
+                        .padding(.horizontal, 22).padding(.vertical, 6)
+                        .foregroundStyle(phase == item ? Lime.onAccent : Color.white)
+                        .background(phase == item ? Lime.accent : Color.clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                if item != .guide { Rectangle().fill(Lime.line).frame(width: 1, height: 18) }
             }
         }
+        .padding(.horizontal, 12).frame(height: 44).background(Lime.surface)
     }
 
     private var fileButtons: some View {
@@ -111,23 +139,20 @@ enum StudioPhase: String, CaseIterable, Identifiable {
     }
 
     private var toolRail: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 8) {
             ForEach(phase.tools) { tool in
                 Button { viewer.tool = tool } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: tool.symbol).font(.system(size: 17))
-                        Text(tool.rawValue).font(.system(size: 10, weight: .medium))
-                    }
-                    .frame(width: 66, height: 48)
-                    .foregroundStyle(viewer.tool == tool ? Lime.onAccent : Color.white)
-                    .background(viewer.tool == tool ? Lime.accent : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-                    .contentShape(Rectangle())
+                    Image(systemName: tool.symbol).font(.system(size: 17))
+                        .frame(width: 40, height: 40)
+                        .foregroundStyle(viewer.tool == tool ? Lime.onAccent : Color.white)
+                        .background(viewer.tool == tool ? Lime.accent : Lime.raised, in: RoundedRectangle(cornerRadius: 9))
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).help(tool.hint).disabled(workspace.exam == nil)
+                .buttonStyle(.plain).help("\(tool.rawValue): \(tool.hint)").disabled(workspace.exam == nil)
             }
             Spacer()
         }
-        .padding(6).background(Lime.surface)
+        .padding(.horizontal, 10).padding(.vertical, 12).background(Lime.surface)
     }
 
     private var statusBar: some View {
@@ -136,8 +161,8 @@ enum StudioPhase: String, CaseIterable, Identifiable {
                 ProgressView().controlSize(.small)
                 Text(workspace.loadingStatus ?? "Lettura in corso")
                 Button("Annulla") { workspace.cancelImport() }.buttonStyle(.plain).foregroundStyle(Lime.accent)
-            } else {
-                Text(viewer.tool.hint)
+            } else if !phase.tools.isEmpty {
+                Text("\(viewer.tool.rawValue): \(viewer.tool.hint)")
             }
             Spacer()
             if let p = workspace.focusLPS {
@@ -156,26 +181,27 @@ enum StudioPhase: String, CaseIterable, Identifiable {
     private func layout(_ size: CGSize) -> [PaneID: CGRect] {
         let w = size.width, h = size.height
         func cell(_ x: CGFloat, _ y: CGFloat, _ cw: CGFloat, _ ch: CGFloat) -> CGRect {
-            CGRect(x: x * w, y: y * h, width: max(1, cw * w - 2), height: max(1, ch * h - 2))
+            CGRect(x: x * w, y: y * h, width: max(1, cw * w - 8), height: max(1, ch * h - 8))
         }
-        let full = CGRect(origin: .zero, size: size)
+        let full = CGRect(origin: .zero, size: CGSize(width: max(1, w - 8), height: max(1, h - 8)))
         if workspace.registrationScene != nil || phase.tools.isEmpty { return [.volume: full] }
         guard workspace.exam != nil else { return [.volume: full] }
+        let third: CGFloat = 1.0 / 3
         if let big = viewer.maximized {
             if big == .volume {
-                return [.volume: cell(0, 0, 1, 0.66), .axial: cell(0, 0.66, 1.0 / 3, 0.34),
-                        .coronal: cell(1.0 / 3, 0.66, 1.0 / 3, 0.34), .sagittal: cell(2.0 / 3, 0.66, 1.0 / 3, 0.34)]
+                return [.volume: cell(0, 0, 1, 0.66), .coronal: cell(0, 0.66, third, 0.34),
+                        .axial: cell(third, 0.66, third, 0.34), .sagittal: cell(2 * third, 0.66, third, 0.34)]
             }
             return [big: full]
         }
         switch phase {
         case .exam:
-            return [.axial: cell(0, 0, 0.5, 0.5), .volume: cell(0.5, 0, 0.5, 0.5),
-                    .coronal: cell(0, 0.5, 0.5, 0.5), .sagittal: cell(0.5, 0.5, 0.5, 0.5)]
+            return [.coronal: cell(0, 0, 0.5, 0.5), .axial: cell(0.5, 0, 0.5, 0.5),
+                    .sagittal: cell(0, 0.5, 0.5, 0.5), .volume: cell(0.5, 0.5, 0.5, 0.5)]
         case .teeth:
-            var rects: [PaneID: CGRect] = [.panorex: cell(0, 0, 1, 0.36), .axial: cell(0, 0.36, 0.5, 0.4),
-                                           .volume: cell(0.5, 0.36, 0.5, 0.4)]
-            for k in -2...2 { rects[.cross(k)] = cell(CGFloat(k + 2) * 0.2, 0.76, 0.2, 0.24) }
+            var rects: [PaneID: CGRect] = [.panorex: cell(0, 0, 1, 0.55), .axial: cell(0, 0.55, 0.3, 0.45),
+                                           .volume: cell(0.72, 0.55, 0.28, 0.45)]
+            for k in -1...1 { rects[.cross(k)] = cell(0.3 + CGFloat(k + 1) * 0.14, 0.55, 0.14, 0.45) }
             return rects
         case .implants:
             return [.axial: cell(0, 0, 0.34, 0.6), .buccolingual: cell(0.34, 0, 0.33, 0.6),
@@ -204,30 +230,36 @@ enum StudioPhase: String, CaseIterable, Identifiable {
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             .clipped()
         }
-        .padding(2)
+        // Lo spazio tra riquadri sta a destra e sotto ciascuno: qui si pareggiano gli altri due lati.
+        .padding(.leading, 8).padding(.top, 8)
     }
 
     private func volumePane(_ rect: CGRect?) -> some View {
         let r = rect ?? CGRect(x: 0, y: 0, width: 300, height: 240)
         let compact = r.width < 620 || r.height < 380
-        return ScenePanel(workspace: workspace, compact: compact,
-                          showMUA: phase == .mua, showDesign: phase == .bar || phase == .guide || phase == .teeth)
-            .frame(width: r.width, height: r.height)
-            .background(Lime.background)
-            .overlay(Rectangle().stroke(Lime.line, lineWidth: 1))
-            .overlay(alignment: .bottomTrailing) {
-                if workspace.exam != nil, !phase.tools.isEmpty {
+        let expandable = workspace.exam != nil && !phase.tools.isEmpty
+        return VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: "cube").font(.system(size: 11)).foregroundStyle(Lime.secondary)
+                Text("3D").font(.system(size: 12, weight: .semibold))
+                Spacer()
+                if expandable {
                     Button { viewer.maximized = viewer.maximized == .volume ? nil : .volume } label: {
                         Image(systemName: viewer.maximized == .volume ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                     }
-                    .buttonStyle(LimeButtonStyle()).padding(8)
+                    .buttonStyle(.plain).font(.system(size: 10)).foregroundStyle(Lime.secondary)
                 }
             }
-            .clipped()
-            // Quando non serve va fuori schermo: una NSView trasparente prenderebbe comunque i clic.
-            .position(x: rect == nil ? -2000 : r.midX, y: rect == nil ? -2000 : r.midY)
-            .opacity(rect == nil ? 0 : 1)
-            .allowsHitTesting(rect != nil)
+            .padding(.horizontal, 10).frame(height: 28).background(Lime.surface)
+            ScenePanel(workspace: workspace, compact: compact,
+                       showMUA: phase == .mua, showDesign: phase == .bar || phase == .guide || phase == .teeth)
+        }
+        .frame(width: r.width, height: r.height)
+        .modifier(PaneCard())
+        // Quando non serve va fuori schermo: una NSView trasparente prenderebbe comunque i clic.
+        .position(x: rect == nil ? -2000 : r.midX, y: rect == nil ? -2000 : r.midY)
+        .opacity(rect == nil ? 0 : 1)
+        .allowsHitTesting(rect != nil)
     }
 
     // MARK: - Pannello di destra
@@ -237,13 +269,57 @@ enum StudioPhase: String, CaseIterable, Identifiable {
             VStack(alignment: .leading, spacing: 14) {
                 Text(phase.rawValue).font(.system(size: 20, weight: .bold))
                 if workspace.exam == nil { emptyHint }
+                if workspace.exam != nil, phase == .exam { acquisition }
                 toolOptions
+                if workspace.exam != nil, !phase.tools.isEmpty { contrastControls; volumeControls; measureList }
                 phasePanel
-                if workspace.exam != nil, !phase.tools.isEmpty { contrastControls; measureList }
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Lime.surface)
+    }
+
+    @ViewBuilder private var acquisition: some View {
+        if let grid = workspace.exam?.grid {
+            let voxel = grid.voxelSizeMM, matrix = grid.matrix
+            box("Acquisizione") {
+                fact("Voxel", String(format: "%.2f × %.2f × %.2f mm", voxel.x, voxel.y, voxel.z))
+                fact("Campo", String(format: "%.1f × %.1f × %.1f cm", voxel.x * Double(matrix.columns) / 10,
+                                     voxel.y * Double(matrix.rows) / 10, voxel.z * Double(matrix.slices) / 10))
+                fact("Matrice", "\(matrix.columns) × \(matrix.rows) × \(matrix.slices)")
+            }
+        }
+    }
+
+    private func fact(_ name: String, _ value: String) -> some View {
+        HStack {
+            Text(name).foregroundStyle(Lime.secondary)
+            Spacer()
+            Text(value).monospacedDigit()
+        }
+        .font(.caption)
+    }
+
+    private var volumeControls: some View {
+        box("Vista 3D") {
+            level("Opacità osso", value: $workspace.boneOpacity, range: 0...1,
+                  shown: "\(Int(workspace.boneOpacity * 100)) %")
+            level("Soglia", value: $workspace.boneThreshold, range: 0...1,
+                  shown: "\(Int(workspace.boneThreshold * 100)) %")
+        }
+    }
+
+    /// Cursore con il suo nome sopra e il valore nel riquadro a destra.
+    private func level(_ name: String, value: Binding<Double>, range: ClosedRange<Double>, shown: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name).font(.caption)
+            HStack(spacing: 8) {
+                Slider(value: value, in: range)
+                Text(shown).font(.caption.monospacedDigit())
+                    .frame(width: 56).padding(.vertical, 3)
+                    .background(Lime.background, in: RoundedRectangle(cornerRadius: 6))
+            }
+        }
     }
 
     private var emptyHint: some View {
@@ -277,7 +353,9 @@ enum StudioPhase: String, CaseIterable, Identifiable {
                         .buttonStyle(LimeButtonStyle(filled: true)).disabled(viewer.draft.count < 2)
                     Button("Togli ultimo") { _ = viewer.draft.popLast() }.buttonStyle(LimeButtonStyle()).disabled(viewer.draft.isEmpty)
                 }
-                Text("Il diametro disegnato è 2,8 mm, indicativo.").font(.caption).foregroundStyle(Lime.secondary)
+                level("Diametro canale", value: $viewer.nerveDiameter, range: 1.5...4,
+                      shown: String(format: "%.1f mm", viewer.nerveDiameter))
+                Text("Il diametro vale per i nervi tracciati da ora.").font(.caption).foregroundStyle(Lime.secondary)
             }
         case .implant:
             box("Nuovo impianto") {
@@ -331,11 +409,18 @@ enum StudioPhase: String, CaseIterable, Identifiable {
             if generalRegistration { RegistrationIntegrationPanel(workspace: workspace).id(c.id) }
             else { FaceExamControls(workspace: workspace).id(c.id) }
         case .teeth:
-            if !c.archCurves.isEmpty {
-                HStack {
-                    Text("Spessore panoramica").font(.caption)
-                    Slider(value: $viewer.slabMM, in: 0...20)
-                    Text(String(format: "%.0f mm", viewer.slabMM)).font(.caption.monospacedDigit())
+            if workspace.exam != nil {
+                box("Ricostruzione curva") {
+                    HStack {
+                        Button(c.archCurves.isEmpty ? "Traccia curva" : "Modifica curva") { viewer.tool = .arch }
+                            .buttonStyle(LimeButtonStyle(filled: true))
+                        Button("Togli curva") { workspace.edit { $0.archCurves = [] }; viewer.draft = [] }
+                            .buttonStyle(LimeButtonStyle()).disabled(c.archCurves.isEmpty)
+                    }
+                    level("Spessore panoramica", value: $viewer.slabMM, range: 0...20,
+                          shown: String(format: "%.0f mm", viewer.slabMM))
+                    level("Intervallo sezioni", value: $viewer.crossSpacing, range: 0.5...5,
+                          shown: String(format: "%.1f mm", viewer.crossSpacing))
                 }
             }
             nerveList
@@ -381,12 +466,12 @@ enum StudioPhase: String, CaseIterable, Identifiable {
     }
 
     private var contrastControls: some View {
-        box("Contrasto") {
+        box("Finestra / Livello") {
             if let grid = workspace.exam?.grid {
                 let low = Double(grid.intensityRange.lowerBound)
                 let high = max(low + 1, Double(grid.intensityRange.upperBound))
-                HStack { Text("Livello").font(.caption).frame(width: 56, alignment: .leading); Slider(value: $viewer.windowCenter, in: low...high) }
-                HStack { Text("Finestra").font(.caption).frame(width: 56, alignment: .leading); Slider(value: $viewer.windowWidth, in: 1...max(2, high - low)) }
+                level("Livello", value: $viewer.windowCenter, range: low...high, shown: "\(Int(viewer.windowCenter))")
+                level("Finestra", value: $viewer.windowWidth, range: 1...max(2, high - low), shown: "\(Int(viewer.windowWidth))")
                 HStack {
                     Button("Automatico") { viewer.autoContrast(grid) }.buttonStyle(LimeButtonStyle())
                     Button("Adatta viste") { viewer.resetViews() }.buttonStyle(LimeButtonStyle())

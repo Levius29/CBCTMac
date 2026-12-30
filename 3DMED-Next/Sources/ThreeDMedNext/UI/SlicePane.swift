@@ -43,16 +43,38 @@ import Implants
         VStack(spacing: 0) {
             header
             GeometryReader { proxy in content(size: proxy.size) }
+            if case .cross(let k) = pane {
+                Text(offsetLabel(k)).font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(k == 0 ? Lime.accent : Lime.secondary)
+                    .frame(maxWidth: .infinity).frame(height: 20).background(Lime.surface)
+            }
         }
-        .background(Lime.background)
-        .overlay(Rectangle().stroke(Lime.line, lineWidth: 1))
-        .clipped()
+        .modifier(PaneCard(active: pane == .cross(0)))
+    }
+
+    private func offsetLabel(_ k: Int) -> String {
+        let text = k == 0 ? "0,0" : String(format: "%+.1f", Double(k) * viewer.crossSpacing)
+        return text.replacingOccurrences(of: ".", with: ",") + " mm"
+    }
+
+    /// Sposta il cursore lungo l'arcata di un intervallo tra sezioni.
+    private func step(_ direction: Double) {
+        guard let grid, let arch = PaneGeometry.arch(archControl, in: grid) else { return }
+        let focus = workspace.focusLPS ?? grid.centerMM
+        guard let station = arch.closestStationMM(to: focus),
+              let sample = try? arch.sample(atMM: min(arch.lengthMM, max(0, station + direction * viewer.crossSpacing))) else { return }
+        move(to: LPSPoint(sample.point.x, sample.point.y, focus.z), grid: grid)
     }
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text(pane.title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Lime.secondary)
+            Image(systemName: "cube").font(.system(size: 11)).foregroundStyle(Lime.secondary)
+            Text(pane.title).font(.system(size: 12, weight: .semibold))
             Spacer()
+            if pane == .cross(0) {
+                Button { step(-1) } label: { Image(systemName: "chevron.left") }.buttonStyle(.plain).help("Sezione precedente")
+                Button { step(1) } label: { Image(systemName: "chevron.right") }.buttonStyle(.plain).help("Sezione successiva")
+            }
             if (viewer.zoom[pane] ?? 1) != 1 || viewer.pan[pane] != nil {
                 Button("Adatta") { viewer.zoom[pane] = nil; viewer.pan[pane] = nil }
                     .buttonStyle(.plain).font(.system(size: 11)).foregroundStyle(Lime.accent)
@@ -63,7 +85,7 @@ import Implants
             .buttonStyle(.plain).font(.system(size: 10)).foregroundStyle(Lime.secondary)
             .help(viewer.maximized == pane ? "Torna ai riquadri" : "Ingrandisci")
         }
-        .padding(.horizontal, 8).frame(height: 22).background(Lime.surface)
+        .padding(.horizontal, 10).frame(height: 28).background(Lime.surface)
     }
 
     @ViewBuilder private func content(size: CGSize) -> some View {
@@ -118,9 +140,12 @@ import Implants
             result.arch(control, focus: focus, geometry: geometry, handles: viewer.tool == .arch)
         }
         for nerve in c.nerves {
-            result.nerve(nerveControl(nerve), geometry: geometry, handles: viewer.tool == .nerve)
+            result.nerve(nerveControl(nerve), radiusMM: ViewerState.radius(of: nerve), geometry: geometry,
+                         handles: viewer.tool == .nerve)
         }
-        if viewer.tool == .nerve, !viewer.draft.isEmpty { result.nerve(viewer.draft, geometry: geometry, handles: true) }
+        if viewer.tool == .nerve, !viewer.draft.isEmpty {
+            result.nerve(viewer.draft, radiusMM: viewer.nerveDiameter / 2, geometry: geometry, handles: true)
+        }
         for stored in c.implants {
             let shown = viewer.implantPreview?.id == stored.id ? viewer.implantPreview ?? stored : stored
             let selected = workspace.selectedObject == stored.id

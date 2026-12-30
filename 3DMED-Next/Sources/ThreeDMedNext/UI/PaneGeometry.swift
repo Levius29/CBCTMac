@@ -61,7 +61,8 @@ struct PaneGeometry {
             return PaneGeometry(rect: rect, plane: nil, arch: arch, heightMM: height, mmPerPoint: 1 / scale)
         }
 
-        guard let base = basePlane(pane: pane, grid: grid, focus: focus, arch: arch, implant: implant, height: height),
+        guard let base = basePlane(pane: pane, grid: grid, focus: focus, arch: arch, implant: implant, height: height,
+                                   spacing: viewer.crossSpacing),
               let plane = try? base.viewport(width: Double(size.width), height: Double(size.height), zoom: zoom,
                                              panRightMM: Double(pan.width), panDownMM: Double(pan.height)) else { return nil }
         return PaneGeometry(rect: CGRect(origin: .zero, size: size), plane: plane, arch: nil,
@@ -69,7 +70,7 @@ struct PaneGeometry {
     }
 
     private static func basePlane(pane: PaneID, grid: VolumeGrid, focus: LPSPoint, arch: PreparedArch?,
-                                  implant: Implant?, height: Double) -> Plane? {
+                                  implant: Implant?, height: Double, spacing: Double) -> Plane? {
         switch pane {
         case .axial: return try? Plane.anatomical(.axial, at: focus, in: grid)
         case .coronal: return try? Plane.anatomical(.coronal, at: focus, in: grid)
@@ -77,7 +78,7 @@ struct PaneGeometry {
         case .volume, .panorex: return nil
         case .cross(let k):
             guard let arch else { return nil }
-            let station = (arch.closestStationMM(to: focus) ?? arch.lengthMM / 2) + Double(k) * ViewerState.crossSpacingMM
+            let station = (arch.closestStationMM(to: focus) ?? arch.lengthMM / 2) + Double(k) * spacing
             return try? arch.crossSection(atMM: min(arch.lengthMM, max(0, station)), widthMM: 30, heightMM: height)
         case .buccolingual, .mesiodistal:
             let sample = arch.flatMap { a in

@@ -64,6 +64,10 @@ public struct VolumeGrid: Sendable {
         self.width=width; self.height=height; self.depth=depth; self.spacing=spacing; self.origin=origin; self.u=a; self.v=corrected; self.n=c; self.values=values; self.intensityRange=range
     }
     private func point(_ x:Double,_ y:Double,_ z:Double)->LPSPoint { origin+u*(x*spacing.x)+v*(y*spacing.y)+n*(z*spacing.z) }
+    /// Dati dell'acquisizione, da mostrare: passo dei voxel in mm e numero di voxel.
+    public var voxelSizeMM: LPSPoint { spacing }
+    public var matrix: (columns: Int, rows: Int, slices: Int) { (width, height, depth) }
+
     /// Contrasto di partenza in GV: taglia lo 0,5% di voxel più scuri e più chiari,
     /// così un solo artefatto metallico non appiattisce tutto il resto.
     public func suggestedWindow() -> (center: Double, width: Double) {

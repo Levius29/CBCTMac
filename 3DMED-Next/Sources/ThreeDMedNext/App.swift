@@ -20,6 +20,9 @@ enum FacePickMode: String, CaseIterable {
     @Published var focusLPS: LPSPoint?
     @Published var selectedObject: UUID?
     @Published var loading = false
+    /// Aspetto del 3D, regolabile anche dal pannello di destra.
+    @Published var boneOpacity = 1.0
+    @Published var boneThreshold = 0.65
     /// Avanzamento della lettura in corso; `importTicket` scarta il risultato di una lettura annullata.
     @Published var loadingStatus: String?
     var importTicket = UUID()
@@ -260,8 +263,8 @@ enum FacePickMode: String, CaseIterable {
     let showDesign: Bool
     @State private var displayVolume:SceneVolume?
     @State private var displayID:UUID?
-    @State private var opacity=1.0
-    @State private var threshold=0.65
+    private var opacity:Double { workspace.boneOpacity }
+    private var threshold:Double { workspace.boneThreshold }
     @State private var preset:ScenePreset = .anterior
     @State private var revision=0
     @State private var clipping=false
@@ -298,8 +301,8 @@ enum FacePickMode: String, CaseIterable {
             HStack {
                 Picker("Vista 3D",selection:$preset){ForEach(ScenePreset.allCases,id:\.self){Text($0.rawValue).tag($0)}}.onChange(of:preset){_ in revision+=1}
                 Button("Ripristina vista"){revision+=1}
-                Text("Osso");Slider(value:$opacity,in:0...1).frame(maxWidth:130)
-                Text("Soglia GV");Slider(value:$threshold,in:0...1).frame(maxWidth:130)
+                Text("Osso");Slider(value:$workspace.boneOpacity,in:0...1).frame(maxWidth:130)
+                Text("Soglia GV");Slider(value:$workspace.boneThreshold,in:0...1).frame(maxWidth:130)
             }.font(.caption)
             HStack {
                 Toggle("Taglio",isOn:$clipping)
