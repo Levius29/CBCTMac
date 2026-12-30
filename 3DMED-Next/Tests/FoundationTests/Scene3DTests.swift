@@ -70,6 +70,39 @@ final class Scene3DTests:XCTestCase {
         r.clip=nil;r.opacity=0;r.preset(.posterior)
         XCTAssertEqual(try center(r)?.id,back.geometry.id)
     }
+
+    func testTexturedFaceAndDentalProposalShareDepth()throws {
+        let r=try renderer()
+        try phantom(r)
+        // 2x2 synthetic opaque diffuse image; no patient data.
+        let png=try XCTUnwrap(Data(base64Encoded:"iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGO805PHwMDAxMDAwMDAAAAWoAHaRHXaBgAAAABJRU5ErkJggg=="))
+        let mesh=Mesh(vertices:[.init(-10,0,-10),.init(10,0,-10),.init(10,0,10),.init(-10,0,10)],
+                      triangles:[Triangle(0,1,2),Triangle(0,2,3)])
+        let geometry=Object3D(mesh:mesh,transform:.init(translation:.init(0,-15,0)))
+        let material=SceneTextureMaterial(diffuseImage:png,uv:[.init(0,0),.init(1,0),.init(1,1),.init(0,0),.init(1,1),.init(0,1)])
+        func face(_ opacity:Float)->SceneItem {
+            SceneItem(geometry,color:.init(1,1,1,opacity),material:material)
+        }
+        let tooth=implant(12)
+        r.opacity=0
+        try r.setItems([face(1),tooth])
+        XCTAssertEqual(try center(r)?.id,geometry.id)
+        let solid=try pixel(r)
+        try r.setItems([face(0),tooth])
+        XCTAssertEqual(try center(r)?.id,tooth.geometry.id)
+        let clear=try pixel(r)
+        XCTAssertNotEqual(solid,clear)
+        try r.setItems([face(0.35),tooth])
+        XCTAssertEqual(try center(r)?.id,geometry.id)
+        let mixed=try pixel(r)
+        XCTAssertNotEqual(mixed,solid)
+        XCTAssertNotEqual(mixed,clear)
+        r.opacity=1
+        _=try center(r)
+        XCTAssertNotEqual(try pixel(r),mixed)
+        try r.setItems([face(0),tooth])
+        XCTAssertNil(try center(r)?.id)
+    }
     func testBenchmark512Cubed()throws {
         guard ProcessInfo.processInfo.environment["SCENE3D_BENCHMARK"]=="1" else{throw XCTSkip("Enable SCENE3D_BENCHMARK=1 for large GPU test")}
         let r=try renderer()
