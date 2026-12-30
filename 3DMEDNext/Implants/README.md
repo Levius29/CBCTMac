@@ -1,5 +1,10 @@
 # Implants — 3DMED Next (nucleo isolato, sperimentale)
 
+> **Prototipo superato: non sviluppare qui.** Il pacchetto usato dall'app è
+> [`3DMED-Next/Packages/Implants`](../../3DMED-Next/Packages/Implants) e il contratto è
+> [`3DMED-Next/CONTRATTO.md`](../../3DMED-Next/CONTRATTO.md). Il testo che segue descrive lo stato
+> iniziale di questo prototipo.
+
 Il branch di partenza non contiene CONTRATTO.md, impianti_mua.json, Imaging o Scene3D Next.
 Questo pacchetto non cambia il prodotto legacy e non dichiara di essere integrato.
 Riferimento provvisorio: docs/architecture.md del legacy, Patient LPS in mm, Double.
