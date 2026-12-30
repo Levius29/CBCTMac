@@ -8,6 +8,7 @@ import Scene3D
 import Metal
 import Imaging
 import FaceScan
+import Prosthetics
 
 
 enum FacePickMode: String, CaseIterable {
@@ -21,6 +22,7 @@ enum FacePickMode: String, CaseIterable {
     @Published private(set) var loading = false
     private var images: [UUID:DICOMImporter.Result] = [:]
     @Published private(set) var faceAssets: [UUID:FaceAsset] = [:]
+    @Published var muaDrafts: [CoreMUAAdapter.Draft] = []
     @Published var facePickMode: FacePickMode = .combined
     @Published var facialOpacity=1.0
     @Published var oralOpacity=1.0
@@ -124,7 +126,7 @@ enum FacePickMode: String, CaseIterable {
         return items
     }
     var exam: DICOMImporter.Result? { store.value.volume.flatMap { images[$0.id] } }
-    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();resetFacePresentation();focusLPS=nil;selectedObject=nil }
+    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();resetFacePresentation();focusLPS=nil;selectedObject=nil }
     func importDICOM() {
         guard !loading,exam == nil else{return}
         let panel=NSOpenPanel();panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=true
@@ -164,7 +166,7 @@ enum FacePickMode: String, CaseIterable {
                 defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
                 for scan in faces {assets[scan.id]=try FaceAssetStore.load(for:scan,from:dir)}
             }
-            store=try CaseStore(candidate);faceAssets=assets;images.removeAll()
+            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll()
             resetFacePresentation();focusLPS=nil;selectedObject=nil
         } catch { self.error = error.localizedDescription }
     }
@@ -229,6 +231,9 @@ private struct WorkspaceView: View {
             }.padding()
             Picker("Sezione", selection: $selection) { ForEach(WorkspaceTab.allCases) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.segmented).padding(.horizontal).padding(.bottom)
+                .onChange(of: selection) { _,tab in
+                    if tab != .exam && workspace.facePickMode != .combined { workspace.selectPickMode(.combined) }
+                }
             Divider()
             HSplitView {
                 VStack(spacing:0) {
@@ -262,7 +267,7 @@ private struct WorkspaceView: View {
             ImplantPanel(workspace: workspace)
         case .mua:
             Text("MUA: \(c.muas.count) · Da rifare: \(c.muas.filter { $0.state == .needsRebuild }.count)")
-            Text("Selezione da catalogo e ricostruzione MUA non ancora collegate al caso.").font(.caption).foregroundStyle(.secondary)
+            MUAIntegrationPanel(workspace:workspace)
         case .bar:
             Text("Barre: \(c.bars.count) · Da rifare: \(c.bars.filter { $0.state == .needsRebuild }.count)")
             Text("Generazione barra non implementata.").font(.caption).foregroundStyle(.secondary)
