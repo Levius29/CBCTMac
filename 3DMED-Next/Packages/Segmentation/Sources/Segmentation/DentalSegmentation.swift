@@ -116,7 +116,7 @@ public struct DentalSegmentationEngine: Sendable {
 
     public func refine(_ proposal: DentalProposal, strokes: [DentalBrush],
                        progress: @escaping @Sendable (DentalProgress) -> Void) async throws -> DentalProposal {
-        guard proposal.directory.deletingLastPathComponent().standardizedFileURL == workspace.standardizedFileURL else { throw DentalSegmentationError.invalidInput }
+        guard proposal.directory.deletingLastPathComponent().standardizedFileURL.path == workspace.standardizedFileURL.path else { throw DentalSegmentationError.invalidInput }
         guard !strokes.isEmpty else { return proposal }
         return try await perform(input: proposal.input, caseID: proposal.caseID, volume: proposal.volume,
                                  previous: proposal, strokes: strokes, progress: progress)
@@ -124,7 +124,7 @@ public struct DentalSegmentationEngine: Sendable {
 
     /// Call after previews/refinements using this workspace have been discarded.
     public func discard(_ proposal: DentalProposal) throws {
-        guard proposal.directory.deletingLastPathComponent().standardizedFileURL == workspace.standardizedFileURL else {
+        guard proposal.directory.deletingLastPathComponent().standardizedFileURL.path == workspace.standardizedFileURL.path else {
             throw DentalSegmentationError.invalidInput
         }
         try FileManager.default.removeItem(at: proposal.directory)
