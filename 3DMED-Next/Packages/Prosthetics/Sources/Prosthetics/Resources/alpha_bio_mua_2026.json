@@ -1,14 +1,31 @@
 {
   "schemaVersion": 1,
   "sources": [
-    "https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    "https://p.widencdn.net/ogit3p/Product_catalog",
+    "https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf",
+    "https://www.straumann.com/content/dam/media-center/neodent/en/documents/manual/10135_neodent_gm_manual_en_xx_lr_surgical.pdf"
   ],
   "pending": [
-    "32 REF reconciled with 3DMED-Next/Dati/impianti_mua.json; Neodent MUA and angled long-side heights still to integrate.",
-    "0.75 mm straight REF 5707/5727/5607/5627 listed with availability in 2027; excluded pending confirmation of availability.",
-    "Manufacturer CAD and exact indexing phase unverified. No torque values included."
+    "Disponibilità 2027 non confermata: REF bloccate.",
+    "Componenti per zigomatici non selezionabili nel flusso standard.",
+    "Geometria CAD, fase di indicizzazione e serraggio non verificati; nessun torque esposto."
   ],
   "items": [
+    {
+      "id": "ABT-MUA-5707",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.95,
+      "selectable": false,
+      "note": "disponibile dal 2027",
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5707; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
     {
       "id": "ABT-MUA-5701",
       "connection": {
@@ -18,7 +35,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5701; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5701; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5702",
@@ -29,7 +50,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5702; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5702; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5703",
@@ -40,7 +65,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5703; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5703; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5704",
@@ -51,7 +80,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 4.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5704; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5704; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5705",
@@ -62,62 +95,26 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 5.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5705; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 7.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5705; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
-      "id": "ABT-MUA-5721",
+      "id": "ABT-MUA-5607",
       "connection": {
         "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
+        "interface": "CS"
       },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 1.5,
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.75,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5721; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5722",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 2.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5722; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5723",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 3.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5723; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5724",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 4.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5724; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5725",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 5.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5725; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 1.75,
+      "selectable": false,
+      "note": "disponibile dal 2027",
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5607; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5601",
@@ -128,7 +125,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 1.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5601; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5601; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5602",
@@ -139,7 +140,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 2.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5602; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5602; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5603",
@@ -150,7 +155,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 3.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5603; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5603; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5604",
@@ -161,7 +170,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 4.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5604; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5604; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5605",
@@ -172,62 +185,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 5.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5605; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5621",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 1.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5621; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5622",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 2.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5622; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5623",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 3.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5623; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5624",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 4.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5624; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5625",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 5.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5625; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5605; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5661",
@@ -238,7 +200,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5661; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5661; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5662",
@@ -249,7 +215,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5662; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5662; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5663",
@@ -260,40 +230,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5663; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5681",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 1.5,
-      "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5681; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5682",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 2.5,
-      "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5682; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5683",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 3.5,
-      "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5683; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5663; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5761",
@@ -304,7 +245,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5761; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5761; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5762",
@@ -315,7 +260,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5762; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5762; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5763",
@@ -326,7 +275,236 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5763; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5763; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5727",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.95,
+      "selectable": false,
+      "note": "disponibile dal 2027",
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5727; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5721",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5721; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5722",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5722; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5723",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5723; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5724",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5724; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5725",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 7.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5725; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5627",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 1.75,
+      "selectable": false,
+      "note": "disponibile dal 2027",
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5627; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5621",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5621; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5622",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5622; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5623",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5623; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5624",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5624; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5625",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5625; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5681",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5681; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5682",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5682; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5683",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5683; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5781",
@@ -337,7 +515,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5781; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5781; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5782",
@@ -348,7 +530,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5782; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5782; https://p.widencdn.net/ogit3p/Product_catalog"
     },
     {
       "id": "ABT-MUA-5783",
@@ -359,7 +545,671 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5783; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5783; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5717",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.95,
+      "selectable": false,
+      "note": "disponibile dal 2027",
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5717; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5711",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5711; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5712",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5712; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5713",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5713; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5714",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5714; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5715",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 7.7,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5715; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5617",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 1.75,
+      "selectable": false,
+      "note": "disponibile dal 2027",
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5617; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5611",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5611; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5612",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5612; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5613",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5613; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5614",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5614; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5615",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.5,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5615; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5671",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5671; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5672",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5672; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5673",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5673; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5771",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 30,
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5771; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5772",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 30,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5772; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "ABT-MUA-5773",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 30,
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; AB p.64-67, 88-89, 116-119; REF 5773; https://p.widencdn.net/ogit3p/Product_catalog"
+    },
+    {
+      "id": "NEO-MUA-115.243",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.8,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.19, p.69; REF 115.243; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.244",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.19, p.69; REF 115.244; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.245",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.19, p.69; REF 115.245; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.246",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.19, p.69; REF 115.246; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.247",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.19, p.69; REF 115.247; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.248",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.19, p.69; REF 115.248; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.255",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.8,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.20 (Micro Abutment); REF 115.255; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.256",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.20 (Micro Abutment); REF 115.256; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.257",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.20 (Micro Abutment); REF 115.257; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.258",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.20 (Micro Abutment); REF 115.258; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.259",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.20 (Micro Abutment); REF 115.259; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.260",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.20 (Micro Abutment); REF 115.260; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.275",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.275; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.276",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.276; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.277",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.277; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.278",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 30,
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.278; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.279",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 30,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.279; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.280",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 30,
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "selectable": true,
+      "note": null,
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.280; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.281",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 45,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "solo impianti zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.281; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.282",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 45,
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "solo impianti zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.282; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.302",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 45,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "slim; solo zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.302; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.303",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 45,
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "slim; solo zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.303; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.300",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 52,
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "solo zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.300; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.301",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 52,
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "solo zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.301; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.285",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 60,
+      "longSideHeightMM": 5.6,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "solo zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.285; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
+    },
+    {
+      "id": "NEO-MUA-115.286",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 60,
+      "longSideHeightMM": 6.6,
+      "totalHeightMM": null,
+      "selectable": false,
+      "note": "solo zigomatici",
+      "source": "Neodent Product Catalog 2026 (CALIT.2040); ND p.69; REF 115.286; https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf"
     }
   ]
 }
