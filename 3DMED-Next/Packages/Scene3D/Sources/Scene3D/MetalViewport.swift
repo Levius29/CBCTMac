@@ -59,7 +59,7 @@ public struct MetalViewport: NSViewRepresentable {
             do {
                 let hit=try renderer?.pick(x:x,y:y)
                 parent.selected=hit?.id
-                if let hit {parent.focus=hit.point}
+                parent.focus=hit?.point
             }catch{report(error)}
         }
     }

@@ -85,6 +85,7 @@ public final class SceneRenderer {
     private var forward=SIMD3<Float>(0,1,0), up=SIMD3<Float>(0,0,1)
     private struct Vertex { var position: SIMD4<Float>; var uv: SIMD2<Float> }
     private var buffers:[(MTLBuffer,Int,UInt32,SIMD4<Float>,MTLTexture)]=[]
+    private var needsPeeling=false
     // Bounded depth peeling: nearest eight surface fragments per pixel.
     private static let peelCount=8
     private lazy var whiteTexture: MTLTexture? = {
@@ -110,6 +111,7 @@ public final class SceneRenderer {
     private struct Uniforms {
         var worldToClip,clipToWorld,worldToTex:simd_float4x4
         var clipPlane,params,cursor:SIMD4<Float>
+        var peelInfo:SIMD4<UInt32>
     }
     private struct Material { var color:SIMD4<Float>; var id,selected,peel:UInt32 }
     private struct Targets {
@@ -200,7 +202,7 @@ public final class SceneRenderer {
                 radius=max(radius,Float(simd_length(d(item.geometry.transform.applying(to:p))-origin)))
             }}
         }
-        buffers=result;ids=newIDs
+        buffers=result;ids=newIDs;needsPeeling=items.contains { $0.color.w>0 && ($0.color.w<1 || $0.material != nil) }
     }
     public func preset(_ p:ScenePreset) {
         switch p {
@@ -218,7 +220,7 @@ public final class SceneRenderer {
         let p=simd_quatf(angle:-dy*0.008,axis:r)
         forward=simd_normalize(p.act(q.act(forward)));up=simd_normalize(p.act(q.act(up)))
     }
-    private func uniforms(_ w:Int,_ height:Int)->Uniforms {
+    private func uniforms(_ w:Int,_ height:Int,_ peels:Int)->Uniforms {
         let r=simd_normalize(simd_cross(forward,up)),u=simd_cross(r,forward)
         let aspect=Float(w)/Float(height),sy=radius*1.05/max(0.1,min(20,zoom))*max(1,1/aspect),sx=sy*aspect
         let zs=1/(4*radius),v=forward*zs
@@ -230,9 +232,9 @@ public final class SceneRenderer {
         var cursor=SIMD4<Float>.zero
         if let focus,focus.isFinite {cursor=m*h(f(d(focus)-origin))}
         return Uniforms(worldToClip:m,clipToWorld:simd_inverse(m),worldToTex:worldToTex,clipPlane:plane,
-                        params:.init(max(0,min(1,opacity)),threshold,stepMM,volume == nil ? 0:1),cursor:cursor)
+                        params:.init(max(0,min(1,opacity)),threshold,stepMM,volume == nil ? 0:1),cursor:cursor,peelInfo:.init(UInt32(peels),0,0,0))
     }
-    private func allocate(_ w:Int,_ h:Int)throws->Targets {
+    private func allocate(_ w:Int,_ h:Int,_ peels:Int)throws->Targets {
         func tex(_ format:MTLPixelFormat,_ usage:MTLTextureUsage)throws->MTLTexture {
             let d=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:w,height:h,mipmapped:false)
             d.storageMode = .private;d.usage=usage
@@ -241,7 +243,7 @@ public final class SceneRenderer {
         let both:MTLTextureUsage=[.renderTarget,.shaderRead]
         func array(_ format:MTLPixelFormat)throws->MTLTexture {
             let d=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:w,height:h,mipmapped:false)
-            d.textureType = .type2DArray;d.arrayLength=Self.peelCount;d.storageMode = .private;d.usage = .shaderRead
+            d.textureType = .type2DArray;d.arrayLength=peels;d.storageMode = .private;d.usage = .shaderRead
             guard let t=device.makeTexture(descriptor:d) else{throw SceneFailure.unavailable};return t
         }
         return try Targets(color:tex(.rgba16Float,both),meshDepth:tex(.r32Float,both),meshID:tex(.r32Uint,both),z:tex(.depth32Float,.renderTarget),output:tex(.bgra8Unorm,.renderTarget),pickID:tex(.r32Uint,.renderTarget),pickDepth:tex(.r32Float,.renderTarget),colors:array(.rgba16Float),depths:array(.r32Float),objectIDs:array(.r32Uint),previousDepth:tex(.r32Float,.shaderRead))
@@ -256,10 +258,11 @@ public final class SceneRenderer {
     @discardableResult public func render(width:Int,height:Int,drawable:CAMetalDrawable?=nil)throws->MTLTexture {
         valid=false
         guard width>0,height>0,width<=4096,height<=4096 else{throw SceneFailure.invalidGeometry}
-        if targets?.output.width != width || targets?.output.height != height {targets=try allocate(width,height)}
+        let peels=needsPeeling ? Self.peelCount:1
+        if targets?.output.width != width || targets?.output.height != height || targets?.colors.arrayLength != peels {targets=try allocate(width,height,peels)}
         guard let t=targets,let cb=queue.makeCommandBuffer(),let tex=volume?.texture ?? emptyTexture else{throw SceneFailure.unavailable}
-        var u=uniforms(width,height)
-        for peel in 0..<Self.peelCount {
+        var u=uniforms(width,height,peels)
+        for peel in 0..<peels {
         let p=MTLRenderPassDescriptor()
         for (i,tex) in [t.color,t.meshDepth,t.meshID].enumerated() {
             let a=p.colorAttachments[i]!;a.texture=tex;a.loadAction = .clear;a.storeAction = .store;a.clearColor=MTLClearColorMake(i==1 ? 1:0,0,0,0)
@@ -324,7 +327,7 @@ public final class SceneRenderer {
     private static let shader = """
     #include <metal_stdlib>
     using namespace metal;
-    struct U { float4x4 worldToClip,clipToWorld,worldToTex; float4 plane,params,cursor; };
+    struct U { float4x4 worldToClip,clipToWorld,worldToTex; float4 plane,params,cursor; uint4 peelInfo; };
     struct Mat { float4 color; uint id,selected,peel; };
     struct Vertex { float4 p; float2 uv; };
     struct MV { float4 pos [[position]]; float3 p; float2 uv; };
@@ -372,8 +375,8 @@ public final class SceneRenderer {
         float rayMM=length(b-a),step=max(u.params.z/rayMM,1e-7);
         float cursor=lo;
         // Interleave each surface with the volume interval preceding it.
-        for(uint layer=0;layer<=8 && trans>.005;layer++) {
-            uint id=layer<8?meshID.read(pixel,layer).r:0;
+        for(uint layer=0;layer<=u.peelInfo.x && trans>.005;layer++) {
+            uint id=layer<u.peelInfo.x?meshID.read(pixel,layer).r:0;
             float mz=id!=0?meshDepth.read(pixel,layer).r:1;
             float end=min(hi,mz);
             if(u.params.w>0 && u.params.x>0 && end>cursor) {
@@ -398,7 +401,7 @@ public final class SceneRenderer {
             cursor=max(cursor,mz);
             if(id==0 || trans<=.005)break;
             float4 c=color.read(pixel,layer);
-            if(first==1){first=mz;picked=id;}
+            if(picked==0 && trans>.05){first=mz;picked=id;}
             rgb+=trans*c.a*c.rgb;trans*=1-c.a;
         }
         float3 result=rgb+trans*float3(.045,.055,.075);
