@@ -88,3 +88,11 @@ Nessun cambiamento ai tipi Core né allo schema JSON 1. `VolumeGrid` espone solt
 ## 8. Implants: addendum compatibile schema 1
 
 Implant acquisisce il campo opzionale catalogSKU, assente nei casi precedenti; la decodifica Codable lo lascia nil. Nessuna migrazione distruttiva. Il modulo Implants risolve la chiave nel catalogo locale; nessun tentativo di dedurre la connessione da diametro o lunghezza. Mesh nominale locale con piattaforma all'origine, +Z verso apice, +X riferimento azimutale. Il quaternione conserva la rotazione assiale. Il cambio articolo rigenera solo mesh e dimensioni, conserva UUID e posa, e passa per CaseStore. Le quote non documentate impediscono la generazione della mesh. Tutte le distanze sono fra superfici nominali triangolate, non garanzie cliniche. Filetto non incluso nella mesh di misura. La geometria locale non è CAD del produttore.
+
+## 9. Consolidamento FaceScan: addendum compatibile schema 1
+
+FaceScan è l'ottavo pacchetto funzionale sperimentale; dipende solo da Core. Il manifest radice lo collega all'app. I campi opzionali Scan.kind, Scan.referenceScanID e Case.faceAlignment mantengono leggibili i casi schema 1 precedenti. FaceAlignment registra revisione, UUID di volume/scansioni e residui non negativi in mm. CaseStore invalida la registrazione facciale se cambiano volume o scansioni di riferimento; export delle scansioni tipizzate subordinato alla registrazione e, per la proposta dentale, al riferimento e alla posa IOS. Una registrazione confermata non costituisce validazione clinica. Nessun nuovo store indipendente.
+
+Scene3D possiede i tipi renderer per materiali, UV e trasparenza; l'app deve adattare i payload FaceScan senza creare dipendenze laterali fra pacchetti. La scheda Esame, il caricamento degli asset, la sandbox e il collaudo Metal integrato non sono implicitamente completati dal collegamento del package.
+
+Il worker Python di Segmentation resta un prototipo opzionale non incluso nel bundle: l'adozione del runtime esterno richiede approvazione separata e verifica offline/sandbox. Nessuna modifica alla politica locale o al gate clinico.

@@ -13,6 +13,12 @@ APP="$STAGE/3DMED Next.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/3DMEDNext"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# SwiftPM’s Bundle.module fallback can point to the build directory. The native
+# app instead loads the canonical catalog directly from its signed resources.
+CATALOG="Packages/Implants/Sources/Implants/Resources/catalog.json"
+cp "$CATALOG" "$APP/Contents/Resources/implant-catalog.json"
+cmp "$CATALOG" "$APP/Contents/Resources/implant-catalog.json"
+plutil -lint "$APP/Contents/Info.plist" Resources/Sandbox.entitlements
 codesign --force --sign - --entitlements Resources/Sandbox.entitlements "$APP"
 codesign --verify --strict "$APP"
 DEST="$(pwd)/dist/3DMED Next.app"
