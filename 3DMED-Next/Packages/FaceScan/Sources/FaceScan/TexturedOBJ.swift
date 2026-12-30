@@ -1,10 +1,16 @@
 import Foundation
 import Core
 
-public enum FaceScanError: Error, Equatable {
+public enum FaceScanError: LocalizedError, Equatable {
     case invalid(String)
     case unsupported(String)
     case staleRegistration
+    public var errorDescription: String? {
+        switch self {
+        case .invalid(let message), .unsupported(let message): return message
+        case .staleRegistration: return "La registrazione è cambiata: ricalcolare la proposta."
+        }
+    }
 }
 
 public struct UV: Codable, Equatable, Sendable {
