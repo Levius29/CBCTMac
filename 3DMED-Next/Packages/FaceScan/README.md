@@ -1,34 +1,35 @@
-# FaceScan — isolated experimental package
+# FaceScan — integrazione sperimentale 3DMED Next
 
-Base: 3DMED-Next/CONTRATTO.md, Core schema 1. Depends only on Core.
-No changes to the root package, the application or any other module.
+Branch dedicato; riferimento: CONTRATTO.md §9. Il pacchetto dipende solo da Core; l'app collega FaceScan e Scene3D senza dipendenza diretta tra i due.
 
-## Implemented and tested on Linux
+## Flusso in Esame
 
-- Local triangulated OBJ with UV corner indices and MTL diffuse-map bytes; explicit source-unit conversion to mm; reject missing assets and paths outside the selected directory. No arbitrary polygons or advanced MTL options.
-- Rigid three-anchor registration IOS → volume LPS and face → IOS → LPS. Additional correspondences are residual checks.
-- FaceICP: point-to-point rigid least-squares refinement (Horn quaternion, Jacobi eigensolver, k-d tree, bounded deterministic sampling, correspondence distance limit, trimmed outliers, overlap and convergence checks). Use only corresponding selected surface regions, such as visible teeth or markers; not skin against enamel. ICP is local and can converge to an incorrect match.
-- FaceRegistration.proposeRefined: both registration links are refined; the facial link uses the refined IOS pose. Confirmation requires both ICP convergences and caller-supplied ICP/landmark residual tolerances, then one CaseStore edit. Reject changed input snapshots before applying. No clinical tolerance is prescribed.
-- FaceAssetStore: atomic local .faceasset file, version 1, containing geometry, UV corner indices, materials and image bytes; Core Scan.localAsset stores its relative filename. Reload verifies UUID, geometry and reference. No overwrite; undo/redo retains files. macOS additionally checks images with ImageIO (not exercised on Linux).
-- FaceScenePreparation: material batches with LPS triangle corners and UVs, diffuse bytes, IOS and proposed tooth meshes with their poses, and four independent opacity values. The package supplies data, not a Metal renderer.
+1. Caricare la CBCT. Scegliere le unità in mm per unità sorgente.
+2. Importare la scansione facciale OBJ triangolata, con MTL e map_Kd, autorizzando la cartella contenente le risorse. Importare IOS STL (binario/ASCII) oppure OBJ triangolato.
+3. Isolare i singoli strati, selezionare nel viewport almeno tre reperi non collineari per ciascun collegamento (IOS → TAC; volto → IOS). Usare superfici realmente corrispondenti, non cute rispetto a smalto. Per ICP sui campioni manuali la UI richiede almeno sei coppie per collegamento; non esegue segmentazione automatica della TAC.
+4. Calcolare, ispezionare residui, sovrapposizione e convergenza; impostare le tolleranze numeriche; confermare. Non sono soglie cliniche. La transazione aggiorna entrambe le pose in LPS e registra la provenienza. Modifica di volume/scan riferito invalida la registrazione e blocca l'export; undo/redo ripristina lo snapshot.
+5. Importare una proposta dentale esterna (STL/OBJ) già espressa nel frame locale originale della IOS. Il wax-up mantiene la posa della IOS anche quando si conferma una nuova registrazione. Non viene generato automaticamente e non simula deformazione dei tessuti molli.
+6. Vista combinata: quattro opacità indipendenti (TAC, volto, IOS, proposta). Scene3D decodifica le texture, preserva UV per angolo e compone volume e superfici con depth peeling limitato a otto frammenti per pixel. Le superfici oltre il limite possono mancare; memoria e velocità su mesh grandi non misurate. I materiali dello stesso volto condividono l'ID di selezione. Gli strati non allineati sono isolabili ma non mostrati come allineati.
+7. Salvataggio in cartella locale autorizzata: JSON + asset .faceasset (geometria, UV, immagini originali). Aprire il JSON e scegliere la cartella degli asset per ripristinare geometrie e texture. I voxel CBCT non sono persistiti da Imaging; ricaricarli e ripetere l'allineamento prima di verificare la fusione con la TAC. Non salvare in cartelle cloud/rete.
 
-## Test result
+## Registrazione e compatibilità
 
-Swift 6.2.1 / Linux x86_64, swift test --jobs 2 in the isolated FaceScan package:
-9 XCTest tests passed, zero failures. Sources, manifest and tests were reconstructed locally from the GitHub connector, and every Git blob SHA matched the remote branch at 73847e5d55d03714f7dde1f4f4ae049f8f790422. All five Core source/manifest blob hashes also matched the base commit 10c96ba564ddc231654a73afa4a0414a53e663a4.
+FaceICP: KD-tree, Horn quaternion, eigensolver Jacobi, campionamento limitato, trimming, controllo distanza e sovrapposizione, criterio di convergenza. L'ICP è locale; i reperi iniziali errati o campioni simmetrici possono produrre allineamenti sbagliati. FaceRegistration.proposeRefined affina i due collegamenti e propaga la posa IOS. L'app non genera automaticamente punti di superficie: usa i campioni selezionati.
 
-Tests cover exact rigid transformations, ICP recovery, rejected degeneracy and insufficient overlap, refined chained registration, residual gates, atomic undo, OBJ negative indices and UV seams, path rejection, independent opacity, CaseJSON + asset round trip, and proposed tooth layer transform. No patient data. ImageIO, native app, Metal rendering and visual acceptance have not been tested.
+Core schema 1: scan.kind, scan.referenceScanID e case.faceAlignment opzionali. I casi precedenti vengono letti; il downgrade a vecchi eseguibili può perdere metadati. I file .faceasset sono versionati, non sovrascritti, validati su UUID e mesh; la UI salva gli asset prima del JSON. Gli asset orfani non vengono eliminati automaticamente.
 
-## Integration required (coordinator)
+## Collaudo eseguito
 
-The root manifest currently lists only the seven original functional packages. Adding FaceScan as an eighth package requires a contract addendum and root app dependency approved by the coordinator. Do not duplicate the CaseStore.
+Swift 6.2.1 Linux x86_64: compilato il pacchetto FaceScan con Core aggiornato e tutti i 12 XCTest passati, 0 errori. Sorgenti e test ricostruiti da file GitHub verificati tramite hash dei blob. Test inclusi: registrazione e ICP sintetici, errori e degenerazione, OBJ/UV, asset round trip, opacità, import OBJ/STL, schema 1 precedente, invalidazione registrazione e gate export, posizione wax-up, undo/redo.
 
-1. App Workspace: choose a local case asset directory and grant sandbox access to the OBJ and its sibling assets. Call TexturedOBJ.load, FaceAssetStore.insert and FaceAssetStore.load on the existing store. Reopen the case asset directory with the JSON, and preserve its files for undo/redo. The current app saves only JSON and does not restore CBCT voxels.
-2. Exam registration: supply correspondence selection and the common surface points (IOS/face local; CBCT LPS). Call FaceRegistration.proposeRefined off the UI thread, show its residuals/overlap, and confirm through the current store after checking input freshness. Registration should own any shared ICP implementation; this implementation is isolated pending coordination.
-3. Shared Scene3D: current MetalViewport consumes SceneItem geometry. Extend its scene input with renderer-owned textured mesh/material and opacity support. The app maps FaceScenePayload to these types; do not make Scene3D depend directly on FaceScan. Convert Double to Float only in Scene3D, decode/upload diffuse images, retain UV seams and correct OBJ V orientation, render transparent surfaces and volume using shared depth and correct front-to-back ordering. Avoid duplicating the facial/IOS/proposed meshes already represented by SceneItem.items(in:). Test opaque face occlusion, translucent face with teeth visible, opacity zero, and correct depth in front/behind bone.
-4. App/Prosthetics: provide explicit proposed tooth geometry distinct from original teeth and keep its approved pose in LPS. Map it to FaceScenePreparation; do not generate or infer proposed teeth from existing anatomy. No soft-tissue deformation is provided here.
-5. Core/app must track accepted registration provenance and invalidate the accepted face alignment when source assets, IOS or volume change. Proposal freshness is checked at commit time, not after future edits. The module does not add a persisted dependency graph to Core.
+Il build nativo macOS, ImageIO, UI SwiftUI e shader Metal non sono eseguibili in Linux. Aggiunto alla suite FoundationTests il test sintetico testTexturedFaceAndDentalProposalShareDepth (texture, volto opaco/trasparente, proposta e osso), da eseguire su Mac con GPU. Nessuna dichiarazione di collaudo grafico o clinico.
 
-Do not mark the feature fully operational until those integrations and macOS tests are complete. Prototype, not for clinical use.
+Comandi sul Mac dalla radice della repo:
 
-Run: swift test --package-path 3DMED-Next/Packages/FaceScan
+```sh
+swift test --package-path 3DMED-Next/Packages/FaceScan
+swift test --package-path 3DMED-Next
+swift run --package-path 3DMED-Next 3DMEDNext
+```
+
+Prototipo, non per uso clinico. Nessun dato paziente in repository o test.
