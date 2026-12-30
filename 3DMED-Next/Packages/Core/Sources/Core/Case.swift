@@ -38,8 +38,8 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
         }
         if let a=faceAlignment {
             guard volume?.id == a.volumeID, a.faceID != a.intraoralID,
-                  scans.contains(where: { $0.id == a.faceID && $0.kind == .facial }),
-                  scans.contains(where: { $0.id == a.intraoralID && $0.kind == .intraoral }),
+                  scans.contains(where: { $0.id == a.faceID && $0.kind == .facial && $0.geometry.mesh?.triangles.isEmpty == false }),
+                  scans.contains(where: { $0.id == a.intraoralID && $0.kind == .intraoral && $0.geometry.mesh?.triangles.isEmpty == false }),
                   [a.oralRMSMM,a.faceRMSMM].allSatisfy({ $0.isFinite && $0 >= 0 }) else {
                 throw CaseError.invalid("Registrazione facciale non valida")
             }
@@ -52,7 +52,19 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
     /// Central export gate. No exporter may bypass it.
     func exportMesh(for id: UUID) throws -> Mesh {
         try validate()
-        let candidates: [(Object3D, Bool)] = implants.map { ($0.geometry, true) } + muas.map { ($0.geometry, $0.state == .current) } + bars.map { ($0.geometry, $0.state == .current) } + guides.map { ($0.geometry, $0.state == .current) } + teeth.map { ($0.geometry, true) } + segmentedStructures.map { ($0.geometry, true) } + scans.map { scan in (scan.geometry, scan.kind == nil || (scan.kind == .facial && faceAlignment?.faceID == scan.id) || (scan.kind == .intraoral && faceAlignment?.intraoralID == scan.id) || (scan.kind == .dentalProposal && faceAlignment != nil && faceAlignment?.intraoralID == scan.referenceScanID && scans.contains(where: { $0.id == scan.referenceScanID && $0.geometry.transform == scan.geometry.transform }))) } + nerves.map { ($0.geometry, true) } + archCurves.map { ($0.geometry, true) }
+        let scanCandidates: [(Object3D, Bool)] = scans.map { scan in
+            let ready: Bool
+            switch scan.kind {
+            case nil: ready=true
+            case .facial: ready=faceAlignment?.faceID == scan.id
+            case .intraoral: ready=faceAlignment?.intraoralID == scan.id
+            case .dentalProposal:
+                ready=faceAlignment != nil && faceAlignment?.intraoralID == scan.referenceScanID &&
+                    scans.contains { $0.id == scan.referenceScanID && $0.geometry.transform == scan.geometry.transform }
+            }
+            return (scan.geometry,ready)
+        }
+        let candidates: [(Object3D, Bool)] = implants.map { ($0.geometry, true) } + muas.map { ($0.geometry, $0.state == .current) } + bars.map { ($0.geometry, $0.state == .current) } + guides.map { ($0.geometry, $0.state == .current) } + teeth.map { ($0.geometry, true) } + segmentedStructures.map { ($0.geometry, true) } + scanCandidates + nerves.map { ($0.geometry, true) } + archCurves.map { ($0.geometry, true) }
         guard let (object, ready) = candidates.first(where: { $0.0.id == id }), ready, let mesh = object.mesh, !mesh.triangles.isEmpty else { throw CaseError.exportBlocked(id) }
         return Mesh(vertices: mesh.vertices.map { object.transform.applying(to: $0) }, triangles: mesh.triangles)
     }
