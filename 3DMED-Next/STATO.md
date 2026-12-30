@@ -57,3 +57,8 @@ Follow-up FaceScan: picking, percorso opaco e reset draft del nuovo caso; manten
 - Scrittura NIfTI-1 Float32 RAS in .nii.gz, valori rescalati non alterati, gzip a blocchi senza dipendenze esterne, file temporaneo privato e nessuna sovrascrittura. In memoria non è duplicato l'intero volume.
 - Verifica isolata del file NIfTI1Transport.swift su Swift 6.2.1 Linux: compilazione e scrittura riuscite; lettura Python gzip/struct ha verificato CRC, header, ordine campioni, affine asimmetrica e permessi; blocco sovrascrittura riuscito. Hash blob del sorgente testato: a2a2958cd133631d710a1dfeb55cb5a16f403077. Test DICOM→NIfTI aggiunto ma suite integrata non eseguita.
 - Inferenza, runtime Python e pesi non attivati: ancora richiesti approvazione separata e verifica macOS/sandbox.
+
+## UI AI offline — gate chiuso
+- Predisposto OfflineAIIntegrationPanel: risorse locali, preparazione NIfTI privata, callback fasi reali, cancellazione e cleanup, anteprima per classe, pennellate LPS da cursore MPR, refine e pubblicazione esplicita tramite DentalProposal/CaseStore. UUID di presentazione distinti; maschere non persistite.
+- Il gate OfflineAIRuntimeGate.approved è false sia nei controlli sia all'avvio del processo. Nessuna inferenza viene attivata dal nuovo codice. Occorre approvazione separata, verificare ambiente/pesi/lockfile/licenze, sandbox macOS e smoke test sintetico prima di abilitarlo. Nessun modello o runtime scaricato, nessun dato clinico usato.
+- UI AI non compilata o eseguita sul Mac; non è una funzionalità operativa.
