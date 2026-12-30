@@ -26,35 +26,27 @@ enum FacePickMode: String, CaseIterable {
     // Display-only data; never enter CaseStore or the export gate.
     @Published var muaPreviewItems: [SceneItem] = []
     @Published var designPreviewItems: [SceneItem] = []
-    private struct GeneralRegistrationReceipt {
-        let caseID: UUID
-        let volume: Volume
-        let scan: Scan
-        let target: Object3D
-    }
-    private var generalReceipts: [UUID:GeneralRegistrationReceipt]=[:]
-    func recordGeneralRegistration(scanID: UUID, target: Object3D) {
-        let c=store.value
-        guard let volume=c.volume,let scan=c.scans.first(where:{$0.id==scanID}),scan.kind==nil else{return}
-        generalReceipts[scanID] = .init(caseID:c.id,volume:volume,scan:scan,target:target)
-    }
-    /// In-memory confirmation only. A case loaded from disk cannot reuse a general
-    /// registration receipt; changed target, scan or volume invalidates it.
+    /// Scans the guide may rest on. Registration lives in the case (`Case.isRegistered`): undo,
+    /// reopening and a changed volume or reference are already accounted for there.
     var confirmedIOSForPreview: [Scan] {
         let c=store.value
-        guard exam != nil,let volume=c.volume else{return []}
-        let targets=c.teeth.map(\.geometry)+c.segmentedStructures.filter{$0.label == .tooth}.map(\.geometry)
-        return c.scans.filter { scan in
-            guard scan.geometry.mesh?.triangles.isEmpty == false else{return false}
-            if scan.kind == .intraoral { return c.faceAlignment?.intraoralID==scan.id && c.faceAlignment?.volumeID==volume.id }
-            guard scan.kind==nil,let receipt=generalReceipts[scan.id] else{return false}
-            return receipt.caseID==c.id && receipt.volume==volume && receipt.scan==scan && targets.contains(receipt.target)
-        }
+        guard exam != nil else{return []}
+        return c.scans.filter { ($0.kind == nil || $0.kind == .intraoral) && $0.geometry.mesh?.triangles.isEmpty == false && c.isRegistered(scanID:$0.id) }
     }
+    /// Scans to outline on the MPR sections: the proposal under review, otherwise the registered ones.
+    var sectionScans: [Object3D] {
+        if let registrationPreview { return [registrationPreview] }
+        let c=store.value
+        return exam == nil ? [] : c.scans.filter{c.isRegistered(scanID:$0.id)}.map(\.geometry)
+    }
+    /// Unconfirmed pose, shown over the CBCT. Display only: it never enters the case.
+    @Published private(set) var registrationPreview: Object3D?
     @Published private(set) var registrationScene: [SceneItem]?
     @Published private(set) var registrationPicking = true
-    func setRegistrationScene(_ items: [SceneItem]?, picking: Bool = true) {
+    /// `preview` is the scan at the proposed pose: when given, the CBCT and its sections stay visible.
+    func setRegistrationScene(_ items: [SceneItem]?, picking: Bool = true, preview: Object3D? = nil) {
         let wasActive = registrationScene != nil
+        registrationPreview=items == nil ? nil : preview
         registrationScene=items; registrationPicking=picking
         if wasActive || items != nil { selectPickMode(.combined) }
     }
@@ -132,10 +124,11 @@ enum FacePickMode: String, CaseIterable {
     var sceneItems: [SceneItem] {
         let c=store.value
         let tagged=Set(c.scans.filter{$0.kind != nil}.map(\.id))
-        var items=facePickMode == .combined ? SceneItem.items(in:c).filter{!tagged.contains($0.geometry.id)}:[]
-        let accepted=c.faceAlignment
+        // An unregistered or outdated scan is in its own frame: over the CBCT it would mislead.
+        let outdated=Set((c.scanRegistrations ?? []).map(\.scanID).filter{!c.isRegistered(scanID:$0)})
+        var items=facePickMode == .combined ? SceneItem.items(in:c).filter{!tagged.contains($0.geometry.id) && !outdated.contains($0.geometry.id)}:[]
         if let face=facial,let asset=faceAssets[face.id],
-           facePickMode == .face || (facePickMode == .combined && accepted?.faceID == face.id) {
+           facePickMode == .face || (facePickMode == .combined && c.isRegistered(scanID:face.id)) {
             var groups:[String:[Int]] = [:]
             for (i,name) in asset.materialNames.enumerated(){groups[name,default:[]].append(i)}
             for name in groups.keys.sorted() {
@@ -150,18 +143,19 @@ enum FacePickMode: String, CaseIterable {
                     material:SceneTextureMaterial(diffuseImage:texture,uv:uv)))
             }
         }
-        if let oral,facePickMode == .oral || (facePickMode == .combined && accepted?.intraoralID == oral.id) {
-            items.append(SceneItem(oral.geometry,color:.init(0.82,0.84,0.85,facePickMode == .oral ? 1:Float(oralOpacity))))
+        if facePickMode == .oral,let oral {
+            items.append(SceneItem(oral.geometry,color:.init(0.82,0.84,0.85,1)))
         }
-        if facePickMode == .combined,let oral,accepted?.intraoralID == oral.id {
-            for proposal in c.scans where proposal.kind == .dentalProposal && proposal.referenceScanID == oral.id && proposal.geometry.transform == oral.geometry.transform {
-                items.append(SceneItem(proposal.geometry,color:.init(1,0.95,0.78,Float(proposalOpacity))))
+        if facePickMode == .combined {
+            for scan in c.scans where c.isRegistered(scanID:scan.id) {
+                if scan.kind == .intraoral { items.append(SceneItem(scan.geometry,color:.init(0.82,0.84,0.85,Float(oralOpacity)))) }
+                if scan.kind == .dentalProposal { items.append(SceneItem(scan.geometry,color:.init(1,0.95,0.78,Float(proposalOpacity)))) }
             }
         }
         return items
     }
     var exam: DICOMImporter.Result? { store.value.volume.flatMap { images[$0.id] } }
-    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();generalReceipts.removeAll();setRegistrationScene(nil);resetFacePresentation();focusLPS=nil;selectedObject=nil }
+    func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();setRegistrationScene(nil);resetFacePresentation();focusLPS=nil;selectedObject=nil }
     func importDICOM() {
         guard !loading,exam == nil else{return}
         let panel=NSOpenPanel();panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=true
@@ -201,7 +195,7 @@ enum FacePickMode: String, CaseIterable {
                 defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
                 for scan in faces {assets[scan.id]=try FaceAssetStore.load(for:scan,from:dir)}
             }
-            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();generalReceipts.removeAll();setRegistrationScene(nil)
+            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();setRegistrationScene(nil)
             resetFacePresentation();focusLPS=nil;selectedObject=nil
         } catch { self.error = error.localizedDescription }
     }
@@ -278,7 +272,7 @@ private struct WorkspaceView: View {
             Divider()
             HSplitView {
                 VStack(spacing:0) {
-                    if (selection == .exam || selection == .implants || selection == .teeth) && workspace.registrationScene == nil { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
+                    if (selection == .exam || selection == .implants || selection == .teeth) && (workspace.registrationScene == nil || workspace.registrationPreview != nil) { ExamView(workspace:workspace).frame(minHeight:240);Divider() }
                     ScenePanel(workspace:workspace,showMUA:selection == .mua,showDesign:selection == .bar || selection == .guide || selection == .teeth).frame(minHeight:220)
                 }.frame(minWidth:480)
                 ScrollView {
@@ -300,7 +294,7 @@ private struct WorkspaceView: View {
             Text("DICOM in memoria: \(workspace.exam == nil ? "non disponibile" : "disponibile")").foregroundStyle(.secondary)
             if workspace.exam == nil {Button("Importa / ricarica TAC…"){workspace.importDICOM()}.disabled(workspace.loading)}
             Divider()
-            Toggle("Registrazione generale ICP",isOn:$generalRegistration)
+            Toggle("Registrazione delle scansioni",isOn:$generalRegistration)
                 .onChange(of:generalRegistration) { _,active in
                     workspace.setRegistrationScene(nil)
                     if active { workspace.selectPickMode(.combined) }
@@ -375,20 +369,21 @@ private struct WorkspaceView: View {
             let registration=workspace.registrationScene
             let muaOverlay=showMUA && !workspace.muaPreviewItems.isEmpty && registration == nil
             let designOverlay=showDesign && !workspace.designPreviewItems.isEmpty && registration == nil
+            let showsVolume = (registration == nil || workspace.registrationPreview != nil) && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct)
             let canPick = !muaOverlay && !designOverlay && (registration == nil || workspace.registrationPicking)
             if registration != nil {
-                Text("Registrazione · strato isolato / anteprima non confermata").font(.caption).foregroundStyle(.orange)
+                Text(workspace.registrationPreview == nil ? "Registrazione · strato isolato":"Registrazione · anteprima non confermata").font(.caption).foregroundStyle(.orange)
             } else if muaOverlay {
                 Text("MUA · proxy schematici, non misurabili · selezione 3D sospesa").font(.caption).foregroundStyle(.orange)
             } else if designOverlay {
                 Text("Anteprima sperimentale · non salvata · selezione 3D sospesa").font(.caption).foregroundStyle(.orange)
             }
             MetalViewport(
-                volume:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayVolume:nil,
-                volumeID:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? displayID:nil,
+                volume:showsVolume ? displayVolume:nil,
+                volumeID:showsVolume ? displayID:nil,
                 items:registration ?? (workspace.sceneItems + (muaOverlay ? workspace.muaPreviewItems : []) + (designOverlay ? workspace.designPreviewItems : [])),
                 opacity:workspace.facePickMode == .cbct ? 1:opacity,threshold:threshold,
-                clip:registration == nil && (workspace.facePickMode == .combined || workspace.facePickMode == .cbct) ? clip:nil,
+                clip:showsVolume ? clip:nil,
                 preset:preset,presetRevision:revision,
                 focus:canPick ? $workspace.focusLPS : .constant(nil),
                 selected:canPick ? $workspace.selectedObject : .constant(nil),onError:{loadError=$0})
