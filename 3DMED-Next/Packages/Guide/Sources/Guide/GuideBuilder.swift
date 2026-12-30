@@ -217,10 +217,31 @@ private struct Grid {
 }
 
 /// CPU reference prototype; no claim of fabrication accuracy or clinical validation.
+/// Render-only result: no persisted guide, no manufacturing receipt.
+public struct GuidePreview: Sendable {
+    public let geometry: Object3D
+    public let sleeves: [SleevePlacement]
+    public let gridStepMM: Double
+}
+
 public enum GuideBuilder {
+    public static func preview(in snapshot: Case, alignment: GuideAlignment?, parameters: GuideParameters) throws -> GuidePreview {
+        let result=try build(in:snapshot,guideID:UUID(),alignment:alignment,parameters:parameters)
+        return GuidePreview(geometry:result.guide.geometry,sleeves:result.sleeves,gridStepMM:result.gridStepMM)
+    }
     public static func rebuild(in store: inout CaseStore, guideID: UUID = UUID(),
                                alignment: GuideAlignment?, parameters a: GuideParameters) throws -> GuideBuild {
-        guard let alignment, alignment.matches(store.value) else { throw GuideError.alignmentRequired }
+        let result=try build(in:store.value,guideID:guideID,alignment:alignment,parameters:a)
+        try store.edit { c in
+            if let i=c.guides.firstIndex(where:{$0.id==guideID}) { c.guides[i]=result.guide }
+            else { c.guides.append(result.guide) }
+        }
+        return result
+    }
+    private static func build(in snapshot: Case, guideID: UUID,
+                              alignment: GuideAlignment?, parameters a: GuideParameters) throws -> GuideBuild {
+        try snapshot.validate()
+        guard let alignment, alignment.matches(snapshot) else { throw GuideError.alignmentRequired }
         let h=a.resolutionMM
         guard positive(h), h>=0.02, positive(a.thicknessMM), a.thicknessMM>=4*h,
               a.clearanceMM.isFinite, a.clearanceMM>=0, a.blockoutMM.isFinite,
@@ -246,7 +267,7 @@ public enum GuideBuilder {
                   s.offsetMM.isFinite,s.offsetMM>=0,s.wallMM>=5*h,s.seatThicknessMM>=5*h,
                   s.heightMM>=5*h,s.drillPassageDiameterMM>=4*h,
                   (s.diameterMM-s.drillPassageDiameterMM)/2>=5*h else { throw GuideError.invalidParameters }
-            guard let implant=store.value.implants.first(where:{$0.id==s.implantID}) else { throw GuideError.missingImplant }
+            guard let implant=snapshot.implants.first(where:{$0.id==s.implantID}) else { throw GuideError.missingImplant }
             let t=implant.geometry.transform, platform=v(t.translation)
             let axis=unit(platform-v(t.applying(to:LPSPoint(0,0,1))))
             let base=platform+axis*s.offsetMM
@@ -328,10 +349,6 @@ public enum GuideBuilder {
         for seat in seats { try checkSeat(seat,in:g) }
         let mesh=g.mesh(); try GuideTopology.validate(mesh)
         let guide=Core.Guide(geometry:Object3D(id:guideID,mesh:mesh),implantIDs:implants.map(\.id),state:.current)
-        try store.edit { c in
-            if let i=c.guides.firstIndex(where:{$0.id==guideID}) { c.guides[i]=guide }
-            else { c.guides.append(guide) }
-        }
         return GuideBuild(guideID:guideID,sleeves:placements,gridStepMM:h,alignment:alignment,
                           parameters:a,implants:implants,guide:guide)
     }
