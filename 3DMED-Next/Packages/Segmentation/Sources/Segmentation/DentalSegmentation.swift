@@ -1,6 +1,10 @@
 import Core
 import Foundation
+#if canImport(Darwin)
 import Darwin
+#else
+import Glibc
+#endif
 
 /// Native model classes, not individual FDI teeth or separate left/right canals.
 public enum DentalClass: Int, Codable, CaseIterable, Sendable {
@@ -58,14 +62,29 @@ public struct DentalProposal: Sendable {
 
     /// Explicit human acknowledgement; no automatic commit. Core has no persistent review state.
     /// The published geometries remain unvalidated prototypes.
-    public func publish(to store: inout CaseStore, acknowledgedReview: Bool) throws {
+    public func publish(to store: inout CaseStore, acknowledgedReview: Bool,
+                        replacing previous: DentalProposal? = nil) throws {
         guard acknowledgedReview else { throw DentalSegmentationError.invalidInput }
         guard store.value.id == caseID, store.value.volume == volume else { throw DentalSegmentationError.staleCase }
         let items = preview().filter { $0.geometry.mesh != nil }
         guard !items.isEmpty else { throw DentalSegmentationError.invalidOutput }
-        let ids = Set(items.map(\.id))
-        guard ids.isDisjoint(with: store.value.segmentedStructures.map(\.id)) else { throw DentalSegmentationError.alreadyPublished }
-        try store.edit { $0.segmentedStructures.append(contentsOf: items) }
+        let ids = Set(structureIDs.values)
+        if let previous {
+            guard previous.caseID == caseID, previous.volume == volume,
+                  previous.structureIDs == structureIDs else { throw DentalSegmentationError.staleCase }
+            let expected = previous.preview().filter { $0.geometry.mesh != nil }
+            let current = store.value.segmentedStructures.filter { ids.contains($0.id) }
+            guard current.count == expected.count,
+                  expected.allSatisfy({ current.contains($0) }) else { throw DentalSegmentationError.staleCase }
+        } else {
+            guard ids.isDisjoint(with: store.value.segmentedStructures.map(\.id)) else {
+                throw DentalSegmentationError.alreadyPublished
+            }
+        }
+        try store.edit {
+            $0.segmentedStructures.removeAll { ids.contains($0.id) }
+            $0.segmentedStructures.append(contentsOf: items)
+        }
     }
 }
 
@@ -97,6 +116,7 @@ public struct DentalSegmentationEngine: Sendable {
 
     public func refine(_ proposal: DentalProposal, strokes: [DentalBrush],
                        progress: @escaping @Sendable (DentalProgress) -> Void) async throws -> DentalProposal {
+        guard proposal.directory.deletingLastPathComponent().standardizedFileURL == workspace.standardizedFileURL else { throw DentalSegmentationError.invalidInput }
         guard !strokes.isEmpty else { return proposal }
         return try await perform(input: proposal.input, caseID: proposal.caseID, volume: proposal.volume,
                                  previous: proposal, strokes: strokes, progress: progress)
