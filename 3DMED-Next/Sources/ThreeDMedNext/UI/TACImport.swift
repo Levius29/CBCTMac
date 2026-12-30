@@ -75,7 +75,7 @@ extension Workspace {
     /// Un caso nuovo butta via quello aperto: prima si chiede.
     func requestNewCase() {
         guard !loading else { return }
-        if store.canUndo {
+        if hasUnsavedChanges {
             let alert = NSAlert()
             alert.messageText = "Chiudere il caso aperto?"
             alert.informativeText = "Quello che non hai salvato andrà perso."

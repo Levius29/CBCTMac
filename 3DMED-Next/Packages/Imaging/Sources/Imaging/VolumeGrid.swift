@@ -95,6 +95,14 @@ public struct VolumeGrid: Sendable {
         try NIfTI1Transport.write(dimensions:[width,height,depth],
             spacing:[spacing.x,spacing.y,spacing.z],rasAffine:affine,values:allSamples(),to:url)
     }
+    /// Tutto ciò che serve per scrivere il volume su disco e ricostruirlo identico (vedi VolumeArchive).
+    var storage: (spacing: LPSPoint, origin: LPSPoint, u: LPSPoint, v: LPSPoint,
+                  raw: [Int16]?, floats: [Float]?, slope: Float, intercept: Float) {
+        switch values {
+        case .float(let v_): return (spacing, origin, u, v, nil, v_, 1, 0)
+        case .scaled(let raw, let slope, let intercept): return (spacing, origin, u, v, raw, nil, slope, intercept)
+        }
+    }
     private func allSamples()->[Float] {
         if case .float(let v)=values { return v }
         return (0..<values.count).map { values[$0] }

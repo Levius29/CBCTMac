@@ -21,7 +21,7 @@ Fasi: **Esame** (assiale, coronale, sagittale, 3D) · **Denti** (panoramica, ass
 - L'arcata salva i punti posati; la curva morbida si ricalcola.
 - Il nervo ha un diametro indicativo di 2,8 mm, uguale per tutti.
 - Le misure restano a schermo: nel caso non esiste ancora un tipo per salvarle.
-- I voxel non si salvano (in carico a chi cura la persistenza dei volumi).
+- Il caso si salva come cartella `.3dmed`: `caso.json`, le immagini (`volume-….3dvol`, senza dati del paziente) e le scansioni del volto. I vecchi `.json` si aprono ancora, senza immagini.
 
 ## Collaudo su Mac, da fare
 

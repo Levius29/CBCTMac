@@ -25,6 +25,10 @@ enum FacePickMode: String, CaseIterable {
     @Published var boneThreshold = 0.65
     /// Avanzamento della lettura in corso; `importTicket` scarta il risultato di una lettura annullata.
     @Published var loadingStatus: String?
+    /// Si sta scrivendo il caso: non si può annullare come una lettura.
+    @Published var saving = false
+    /// L'ultimo caso scritto o letto da disco: serve a sapere se chiudendo si perde qualcosa.
+    var savedRevision: Case?
     var importTicket = UUID()
     private var images: [UUID:DICOMImporter.Result] = [:]
     @Published private(set) var faceAssets: [UUID:FaceAsset] = [:]
@@ -164,7 +168,10 @@ enum FacePickMode: String, CaseIterable {
     func newCase() { guard !loading else{return};store = try! CaseStore();images.removeAll();faceAssets.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();setRegistrationScene(nil);resetFacePresentation();focusLPS=nil;selectedObject=nil }
     /// Mette in caso la TAC appena letta. I voxel restano in memoria per la sessione.
     func adopt(_ result: DICOMImporter.Result) {
-        let volume=Volume(name:"CBCT (sessione)");images[volume.id]=result
+        // Il nome del file delle immagini nasce con il volume: il salvataggio non lo cambia.
+        let id=UUID()
+        let volume=Volume(geometry:Object3D(id:id),name:"CBCT",localAsset:"volume-\(id.uuidString.lowercased()).3dvol")
+        images[volume.id]=result
         do {try store.edit { $0.volume=volume };focusLPS=result.grid.centerMM;selectedObject=nil}
         catch{images.removeValue(forKey:volume.id);self.error=error.localizedDescription}
     }
@@ -181,51 +188,12 @@ enum FacePickMode: String, CaseIterable {
     }
     func undo() { if !loading {store.undo()} }
     func redo() { if !loading {store.redo()} }
-    func open() {
-        guard !loading else{return}
-        let panel = NSOpenPanel(); panel.allowedContentTypes = [.json]; panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            let candidate=try CaseJSON.load(from:url)
-            var assets:[UUID:FaceAsset]=[:]
-            let faces=candidate.scans.filter{$0.kind == .facial || $0.localAsset?.hasSuffix(".faceasset") == true}
-            if !faces.isEmpty {
-                let folder=NSOpenPanel();folder.canChooseFiles=false;folder.canChooseDirectories=true
-                folder.directoryURL=url.deletingLastPathComponent();folder.prompt="Apri cartella degli asset"
-                guard folder.runModal() == .OK,let dir=folder.url else{return}
-                let scoped=dir.startAccessingSecurityScopedResource()
-                defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
-                for scan in faces {assets[scan.id]=try FaceAssetStore.load(for:scan,from:dir)}
-            }
-            store=try CaseStore(candidate);faceAssets=assets;images.removeAll();muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();setRegistrationScene(nil)
-            resetFacePresentation();focusLPS=nil;selectedObject=nil
-        } catch { self.error = error.localizedDescription }
-    }
-    func save() {
-        if store.value.volume != nil { let alert=NSAlert();alert.messageText="Salvataggio solo dei metadati";alert.informativeText="I voxel DICOM non vengono salvati in questa versione e non saranno disponibili alla riapertura.";alert.addButton(withTitle:"Continua");alert.addButton(withTitle:"Annulla");guard alert.runModal() == .alertFirstButtonReturn else{return} }
-        let faces=store.value.scans.filter{$0.kind == .facial || $0.localAsset?.hasSuffix(".faceasset") == true}
-        if !faces.isEmpty {
-            let folder=NSOpenPanel();folder.canChooseFiles=false;folder.canChooseDirectories=true;folder.canCreateDirectories=true
-            folder.prompt="Salva caso in cartella locale"
-            guard folder.runModal() == .OK,let dir=folder.url else{return}
-            let scoped=dir.startAccessingSecurityScopedResource()
-            defer {if scoped{dir.stopAccessingSecurityScopedResource()}}
-            do {
-                let url=dir.appendingPathComponent("caso-"+store.value.id.uuidString.lowercased()+".3dmed.json")
-                for scan in faces {
-                    guard let asset=faceAssets[scan.id] else{throw CaseError.invalid("Asset facciale mancante")}
-                    try asset.validate(for:scan)
-                    if FileManager.default.fileExists(atPath:dir.appendingPathComponent(asset.filename).path) {
-                        guard try FaceAssetStore.load(for:scan,from:dir)==asset else{throw CaseError.invalid("Asset esistente differente")}
-                    } else {try FaceAssetStore.save(asset,to:dir)}
-                }
-                try CaseJSON.save(store.value,to:url)
-            }catch{self.error=error.localizedDescription}
-            return
-        }
-        let panel = NSSavePanel(); panel.allowedContentTypes = [.json]; panel.nameFieldStringValue = "caso.3dmed.json"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do { try CaseJSON.save(store.value, to: url) } catch { self.error = error.localizedDescription }
+    /// Sostituisce il caso aperto con quello letto da disco.
+    func install(_ candidate: Case, faces: [UUID:FaceAsset], exam loaded: DICOMImporter.Result?) throws {
+        store=try CaseStore(candidate);faceAssets=faces;images.removeAll()
+        if let loaded,let id=candidate.volume?.id {images[id]=loaded}
+        muaDrafts.removeAll();muaPreviewItems.removeAll();designPreviewItems.removeAll();setRegistrationScene(nil)
+        resetFacePresentation();focusLPS=loaded?.grid.centerMM;selectedObject=nil
     }
 }
 

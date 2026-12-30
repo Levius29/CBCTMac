@@ -160,7 +160,9 @@ enum StudioPhase: String, CaseIterable, Identifiable {
             if workspace.loading {
                 ProgressView().controlSize(.small)
                 Text(workspace.loadingStatus ?? "Lettura in corso")
-                Button("Annulla") { workspace.cancelImport() }.buttonStyle(.plain).foregroundStyle(Lime.accent)
+                if !workspace.saving {
+                    Button("Annulla") { workspace.cancelImport() }.buttonStyle(.plain).foregroundStyle(Lime.accent)
+                }
             } else if !phase.tools.isEmpty {
                 Text("\(viewer.tool.rawValue): \(viewer.tool.hint)")
             }
