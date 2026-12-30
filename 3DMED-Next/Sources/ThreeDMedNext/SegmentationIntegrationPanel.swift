@@ -49,7 +49,7 @@ import Segmentation
         VStack(alignment:.leading,spacing:10) {
             Text("Segmentazione · revisione superfici").font(.headline)
             Text(DentalProposal.warning).font(.caption).foregroundStyle(.secondary)
-            Text("AI locale non ancora attiva: manca il trasporto NIfTI da Imaging e l'approvazione/collaudo del runtime e dei pesi offline.").font(.caption).foregroundStyle(.orange)
+            Text("AI locale non ancora attiva: trasporto NIfTI implementato; restano approvazione e collaudo del runtime, pesi offline e sandbox macOS.").font(.caption).foregroundStyle(.orange)
             Divider()
             Text("Superfici nel caso").font(.headline)
             if items.isEmpty {Text("Nessuna superficie disponibile.").foregroundStyle(.secondary)}
