@@ -59,6 +59,44 @@ final class ImagingTests:XCTestCase {
         let r=try DICOMImporter.load(data:[d2,d0,d1]);XCTAssertEqual(r.grid.sample(at:.init(4,-3,0)),-10);XCTAssertEqual(r.grid.sample(at:.init(4,-2.5,0)),14);XCTAssertEqual(r.grid.sample(at:.init(2,-3,0)),18);XCTAssertEqual(r.grid.sample(at:.init(4,-3,1.5)),-29)
         XCTAssertEqual(try XCTUnwrap(r.grid.interpolated(at:.init(4,-3,0.75))),-19.5,accuracy:0.001)
     }
+    func testSegmentationNIfTIAsymmetricRASAndSamples() throws {
+        let result=try DICOMImporter.load(data:[dicom(z:0,id:1),dicom(z:1.5,id:2,slope:3,intercept:1)])
+        let dir=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString,isDirectory:true)
+        try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:false,attributes:[.posixPermissions:0o700])
+        defer{try? FileManager.default.removeItem(at:dir)}
+        let url=dir.appendingPathComponent("synthetic.nii.gz")
+        try result.grid.writeSegmentationNIfTI(to:url)
+        XCTAssertThrowsError(try result.grid.writeSegmentationNIfTI(to:url))
+        let gz=try Data(contentsOf:url)
+        XCTAssertEqual(Array(gz.prefix(3)),[0x1f,0x8b,8])
+        // The dependency-free writer uses byte-aligned stored DEFLATE blocks.
+        var position=10,payload=Data(),final=false
+        while !final {
+            guard position+5<=gz.count else { XCTFail("Truncated gzip");return }
+            final=gz[position]==1
+            XCTAssertTrue(gz[position]==0 || final)
+            let n=Int(gz[position+1])|Int(gz[position+2])<<8
+            let inverse=Int(gz[position+3])|Int(gz[position+4])<<8
+            XCTAssertEqual(n^inverse,65535)
+            position+=5
+            guard position+n<=gz.count else{XCTFail("Truncated block");return}
+            payload.append(gz[position..<(position+n)]);position+=n
+        }
+        XCTAssertEqual(position+8,gz.count)
+        XCTAssertEqual(payload.count,352+12*4)
+        guard payload.count==400 else{return}
+        func f32(_ i:Int)->Float {
+            Float(bitPattern:UInt32(payload[i])|UInt32(payload[i+1])<<8|UInt32(payload[i+2])<<16|UInt32(payload[i+3])<<24)
+        }
+        XCTAssertEqual(payload[40],3);XCTAssertEqual(payload[42],3)
+        XCTAssertEqual(payload[44],2);XCTAssertEqual(payload[46],2)
+        XCTAssertEqual(payload[70],16);XCTAssertEqual(payload[72],32);XCTAssertEqual(payload[123],2)
+        XCTAssertEqual(payload[254],1);XCTAssertEqual(f32(108),352)
+        let expected:[Float]=[0,2,0,-4,-0.5,0,0,3,0,0,1.5,0]
+        for (i,v) in expected.enumerated(){XCTAssertEqual(f32(280+4*i),v,accuracy:1e-6)}
+        XCTAssertEqual(f32(352),-10);XCTAssertEqual(f32(356),14)
+        XCTAssertEqual(f32(364),18);XCTAssertEqual(f32(376),-29)
+    }
     func testDICOMRejectsGapMixedTruncatedAndConflictingOrientation()throws {
         let a=dicom(z:0,id:1),b=dicom(z:3,id:3);XCTAssertThrowsError(try DICOMImporter.load(data:[a,b])){XCTAssertEqual($0 as? ImagingError,.missingSlices(expected:3,found:2))}
         XCTAssertThrowsError(try DICOMImporter.load(data:[a,dicom(z:1.5,id:2,series:"1.2.99")])){XCTAssertEqual($0 as? ImagingError,.mixedSeries)}
