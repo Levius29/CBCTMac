@@ -32,6 +32,12 @@ import Imaging
     }
     init() { store = try! CaseStore() } // The empty case is a validated invariant.
     func edit(_ change: (inout Case) throws -> Void) { do { try store.edit(change) } catch { self.error = error.localizedDescription } }
+    /// One mutation boundary for feature modules that already transact on CaseStore.
+    @discardableResult func performStoreEdit(_ change: (inout CaseStore) throws -> Void) -> Bool {
+        guard !loading else { return false }
+        do { try change(&store); return true }
+        catch { self.error = error.localizedDescription; return false }
+    }
     func undo() { if !loading {store.undo()} }
     func redo() { if !loading {store.redo()} }
     func open() {
@@ -108,14 +114,16 @@ private struct WorkspaceView: View {
             Text("Denti: \(c.teeth.count) · Segmenti: \(c.segmentedStructures.count)")
             Text("Segmentazione e modifica: da implementare").foregroundStyle(.secondary)
         case .implants:
-            Text("Impianti: \(c.implants.count)")
-            Text("Pianificazione clinica: da implementare").foregroundStyle(.secondary)
+            ImplantPanel(workspace: workspace)
         case .mua:
             Text("MUA: \(c.muas.count) · Da rifare: \(c.muas.filter { $0.state == .needsRebuild }.count)")
+            Text("Selezione da catalogo e ricostruzione MUA non ancora collegate al caso.").font(.caption).foregroundStyle(.secondary)
         case .bar:
             Text("Barre: \(c.bars.count) · Da rifare: \(c.bars.filter { $0.state == .needsRebuild }.count)")
+            Text("Generazione barra non implementata.").font(.caption).foregroundStyle(.secondary)
         case .guide:
             Text("Dime: \(c.guides.count) · Da rifare: \(c.guides.filter { $0.state == .needsRebuild }.count)")
+            Text("Generazione dima non implementata.").font(.caption).foregroundStyle(.secondary)
         }
     }
 }
