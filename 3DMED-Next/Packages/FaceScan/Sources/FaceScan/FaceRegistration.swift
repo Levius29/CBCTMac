@@ -95,3 +95,57 @@ public struct RegistrationProposal: Sendable {
         }
     }
 }
+
+public struct RefinedRegistrationProposal: Sendable {
+    private let proposal: RegistrationProposal
+    public let intraoralICP, faceICP: ICPResult
+    public var oralFit: LandmarkFit { proposal.oralFit }
+    public var faceFit: LandmarkFit { proposal.faceFit }
+    fileprivate init(proposal: RegistrationProposal, intraoralICP: ICPResult, faceICP: ICPResult) {
+        self.proposal=proposal; self.intraoralICP=intraoralICP; self.faceICP=faceICP
+    }
+    public func apply(to store: inout CaseStore, maximumLandmarkResidualMM: Double,
+                      maximumICPRMSMM: Double) throws {
+        guard maximumICPRMSMM.isFinite, maximumICPRMSMM >= 0,
+              intraoralICP.converged, faceICP.converged,
+              intraoralICP.rmsMM <= maximumICPRMSMM, faceICP.rmsMM <= maximumICPRMSMM else {
+            throw FaceScanError.invalid("ICP did not converge within selected tolerance")
+        }
+        try proposal.apply(to:&store,maximumResidualMM:maximumLandmarkResidualMM)
+    }
+}
+public extension FaceRegistration {
+    /// Refines the two links on explicit common-surface regions supplied by the caller.
+    /// No whole-face versus whole-arch ICP. Volume points are in LPS; IOS and face points are local.
+    static func proposeRefined(face: Scan, intraoral: Scan, volume: Volume,
+                               intraoralToLPS: [LandmarkPair], faceToIntraoral: [LandmarkPair],
+                               oralRegion: [LPSPoint], volumeRegionLPS: [LPSPoint],
+                               faceRegion: [LPSPoint], oralFaceRegion: [LPSPoint],
+                               options: ICPOptions = .init()) throws -> RefinedRegistrationProposal {
+        let initial=try propose(face:face,intraoral:intraoral,volume:volume,
+                                intraoralToLPS:intraoralToLPS,faceToIntraoral:faceToIntraoral)
+        let oral=try FaceICP.refine(source:oralRegion,targetLPS:volumeRegionLPS,
+                                    initial:initial.oralFit.transform,options:options)
+        let faceAnchors=faceToIntraoral.map {
+            LandmarkPair(source:$0.source,target:oral.transform.applying(to:$0.target))
+        }
+        let faceSeed=try fit(faceAnchors)
+        let refinedFace=try FaceICP.refine(source:faceRegion,
+                                    targetLPS:oralFaceRegion.map { oral.transform.applying(to:$0) },
+                                    initial:faceSeed.transform,options:options)
+        func residual(_ t: RigidTransform,_ pairs: [LandmarkPair]) throws -> LandmarkFit {
+            let distances=pairs.map { pair -> Double in
+                let p=t.applying(to:pair.source)
+                let dx=p.x-pair.target.x, dy=p.y-pair.target.y, dz=p.z-pair.target.z
+                return sqrt(dx*dx+dy*dy+dz*dz)
+            }
+            let rms=sqrt(distances.reduce(0) { $0+$1*$1 }/Double(distances.count))
+            guard rms.isFinite else { throw FaceScanError.invalid("Invalid refined landmark residual") }
+            return LandmarkFit(transform:t,rmsMM:rms,maxMM:distances.max() ?? 0)
+        }
+        let proposal=RegistrationProposal(face:face,intraoral:intraoral,volume:volume,
+                                           oralFit:try residual(oral.transform,intraoralToLPS),
+                                           faceFit:try residual(refinedFace.transform,faceAnchors))
+        return RefinedRegistrationProposal(proposal:proposal,intraoralICP:oral,faceICP:refinedFace)
+    }
+}
