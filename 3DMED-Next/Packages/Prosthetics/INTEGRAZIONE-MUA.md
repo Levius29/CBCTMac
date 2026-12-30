@@ -1,0 +1,13 @@
+# MUA inspector and preview integration
+
+Only Prosthetics has changed. MUAInspector is a reusable macOS SwiftUI tab content, not yet mounted in the app. It lists implants from the current Core snapshot, resolves commercial identity through the app-provided resolver, allows an exact compatible REF and indexed rotation, recalculates pairwise divergence and presents minimax alignment proposals. The user must choose among equal-axis SKUs. The default 6-index assumption and phase are configurable. The UI displays no torque.
+
+Use one transient binding of [CoreMUAAdapter.Draft] owned by the app and pass CaseStore.value to MUAInspector. On case close/open clear this binding; do not treat it as persisted clinical data or an independent case. The shared Scene3D viewport can render MUAWorkspace.preview glyphs from the same current snapshot. The glyph is a deliberately simplified cylinder with catalog width and cuff height on the nominal prosthetic ray, plus a directed line. It is not the measured MUA geometry, cannot determine clearances or shoulder positions, and must be displayed as a non-measurable preview. Do not copy its mesh into Core.MUA, mark it current or export it. Unknown or incompatible implant identities produce no preview.
+
+Catalog cross-check: all 32 rows were visually checked against the Alpha Arch 2025 catalog printed pages 8–9 and 12, PDF pages 5 and 7: https://alphaimplant.hu/wp-content/uploads/2025/10/Alpha_Arch_CATALOG_10.9.25_FINAL_mail.pdf . Current product site https://alpha-bio.net/en-int/alpha-arch confirms the line. The original impianti_mua.json remains unavailable. The 2027 availability items remain excluded.
+
+## Required coordination outside Prosthetics (not changed)
+
+Core.MUA still lacks persistent catalog selection and indexing. A compatible Core addendum should add an optional value containing manufacturer/connection, MUA REF, index/count/phase; decode old cases with nil. Validate values and enforce current MUA compatibility through a resolved implant identity; preserve UUID and stale history. On connection changes require reselection, on pose edits invalidate existing MUA and dependent bars. Persist via CaseStore.edit only. Build actual component geometry from verified dimensions or a licensed manufacturer library before marking current. Add UI routing and scene drawing in ThreeDMedNext/Scene3D through their owners. No independent store or hidden metadata in mesh/UUID. No clinical use.
+
+Tests: cd 3DMED-Next/Packages/Prosthetics && swift test. Tests use synthetic implants only. macOS build and app-level viewport integration must still be verified.
