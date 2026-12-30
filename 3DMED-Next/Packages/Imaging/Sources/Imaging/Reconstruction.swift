@@ -85,6 +85,21 @@ public struct PreparedArch: Sendable {
         var lo=0,hi=cumulative.count-1;while hi-lo>1 {let m=(hi+lo)/2;if cumulative[m]<=s{lo=m}else{hi=m}}
         let f=(s-cumulative[lo])/(cumulative[lo+1]-cumulative[lo]);let t=tangents[lo];return .init(point:points[lo]+(points[lo+1]-points[lo])*f,tangent:t,outward:.init(t.y,-t.x,0))
     }
+    /// Nearest station in the horizontal LPS plane; a projection, not a unique anatomical depth.
+    public func closestStationMM(to p:LPSPoint)->Double? {
+        guard p.isFinite else{return nil}
+        var best=Double.infinity,station=0.0
+        for i in 0..<tangents.count {
+            let a=points[i],b=points[i+1],dx=b.x-a.x,dy=b.y-a.y
+            let den=dx*dx+dy*dy
+            guard den>0 else{continue}
+            let t=max(0,min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/den))
+            let ex=p.x-a.x-t*dx,ey=p.y-a.y-t*dy
+            let error=ex*ex+ey*ey
+            if error<best {best=error;station=cumulative[i]+t*(cumulative[i+1]-cumulative[i])}
+        }
+        return best.isFinite ? station:nil
+    }
     public func crossSection(atMM s:Double,widthMM:Double,heightMM:Double)throws->Plane {let c=try sample(atMM:s);return try .init(centerMM:c.point,rightAxis:c.outward,downAxis:.init(0,0,-1),widthMM:widthMM,heightMM:heightMM)}
     public func panoramicPoint(arcMM:Double,verticalOffsetMM:Double)throws->LPSPoint {let p=try sample(atMM:arcMM).point;guard verticalOffsetMM.isFinite else{throw ImagingError.invalid("Offset non valido")};return p+LPSPoint(0,0,verticalOffsetMM)}
 }
