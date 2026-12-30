@@ -2,6 +2,7 @@
 import Foundation
 import Core
 import Metal
+import QuartzCore
 import simd
 
 public enum SceneFailure: Error, LocalizedError {
@@ -31,14 +32,16 @@ public struct SceneItem: Equatable {
     public init(_ geometry: Object3D, color: SIMD4<Float>) { self.geometry=geometry; self.color=color }
     public static func items(in c: Case) -> [Self] {
         let titanium=SIMD4<Float>(0.35,0.65,0.85,1), ivory=SIMD4<Float>(0.93,0.88,0.74,1), stale=SIMD4<Float>(1,0.35,0.12,1)
-        return c.implants.map{.init($0.geometry,color:titanium)} +
-            c.teeth.map{.init($0.geometry,color:ivory)} +
-            c.muas.map{.init($0.geometry,color:$0.state == .current ? titanium:stale)} +
-            c.bars.map{.init($0.geometry,color:$0.state == .current ? titanium:stale)} +
-            c.guides.map{.init($0.geometry,color:$0.state == .current ? .init(0.3,0.8,0.6,1):stale)} +
-            c.scans.map{.init($0.geometry,color:ivory)} +
-            c.segmentedStructures.map{.init($0.geometry,color:$0.label == .nerve ? .init(1,0.3,0.2,1):ivory)} +
-            c.nerves.map{.init($0.geometry,color:.init(1,0.3,0.2,1))}
+        var result:[Self]=[]
+        result += c.implants.map{Self($0.geometry,color:titanium)}
+        result += c.teeth.map{Self($0.geometry,color:ivory)}
+        result += c.muas.map{Self($0.geometry,color:$0.state == .current ? titanium:stale)}
+        result += c.bars.map{Self($0.geometry,color:$0.state == .current ? titanium:stale)}
+        result += c.guides.map{Self($0.geometry,color:$0.state == .current ? SIMD4<Float>(0.3,0.8,0.6,1):stale)}
+        result += c.scans.map{Self($0.geometry,color:ivory)}
+        result += c.segmentedStructures.map{Self($0.geometry,color:$0.label == .nerve ? SIMD4<Float>(1,0.3,0.2,1):ivory)}
+        result += c.nerves.map{Self($0.geometry,color:.init(1,0.3,0.2,1))}
+        return result
     }
 }
 public enum ScenePreset: String, CaseIterable {
@@ -65,7 +68,7 @@ public final class SceneRenderer {
     private let depth: MTLDepthStencilState
     private var volume: SceneVolume?
     private var origin=SIMD3<Double>.zero
-    private var radius:Float=50, stepMM:Float=0.25
+    private var radius:Float=50, volumeRadius:Float=50, stepMM:Float=0.25
     private var worldToTex=matrix_identity_float4x4
     private var forward=SIMD3<Float>(0,1,0), up=SIMD3<Float>(0,0,1)
     private var buffers:[(MTLBuffer,Int,UInt32,SIMD4<Float>)]=[]
@@ -108,7 +111,7 @@ public final class SceneRenderer {
     }
     public func setVolume(_ v:SceneVolume?) throws {
         valid=false
-        guard let v else {volume=nil;origin = .zero;radius=50;worldToTex=matrix_identity_float4x4;return}
+        guard let v else {volume=nil;origin = .zero;radius=50;volumeRadius=50;worldToTex=matrix_identity_float4x4;return}
         let a=d(v.corner),x=d(v.xCorner)-a,y=d(v.yCorner)-a,z=d(v.zCorner)-a
         guard v.texture.device.registryID==device.registryID,v.texture.textureType == .type3D,
               v.texture.pixelFormat == .r16Float,
@@ -120,7 +123,7 @@ public final class SceneRenderer {
         let inv=simd_inverse(basis)
         origin=a+(x+y+z)*0.5
         worldToTex=simd_float4x4(columns:(h(f(inv.columns.0),0),h(f(inv.columns.1),0),h(f(inv.columns.2),0),h(f(inv*(origin-a)))))
-        radius=Float(simd_length(x)+simd_length(y)+simd_length(z))*0.5
+        volumeRadius=Float(simd_length(x)+simd_length(y)+simd_length(z))*0.5;radius=volumeRadius
         stepMM=Float(v.minimumSpacingMM*0.5);volume=v
     }
     public func setItems(_ items:[SceneItem]) throws {
@@ -142,6 +145,12 @@ public final class SceneRenderer {
             let data=mesh.triangles.flatMap{[verts[$0.a],verts[$0.b],verts[$0.c]]}
             guard let b=data.withUnsafeBytes({device.makeBuffer(bytes:$0.baseAddress!,length:$0.count,options:.storageModeShared)}) else{throw SceneFailure.unavailable}
             newIDs.append(g.id);result.append((b,data.count,UInt32(newIDs.count),item.color))
+        }
+        if volume != nil {
+            radius=volumeRadius
+            for item in items { for p in item.geometry.mesh?.vertices ?? [] {
+                radius=max(radius,Float(simd_length(d(item.geometry.transform.applying(to:p))-origin)))
+            }}
         }
         buffers=result;ids=newIDs
     }
