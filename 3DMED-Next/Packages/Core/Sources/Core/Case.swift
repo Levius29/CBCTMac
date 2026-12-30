@@ -20,6 +20,8 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
     public var bars: [Bar] = []
     public var scans: [Scan] = []
     public var faceAlignment: FaceAlignment?
+    /// Confirmed general registrations, at most one per scan; nil in cases that never had one.
+    public var scanRegistrations: [ScanRegistration]?
     public var segmentedStructures: [SegmentedStructure] = []
     public var guides: [Guide] = []
     public init(id: UUID = UUID(), name: String = "Nuovo caso") { self.id=id; self.name=name; self.schemaVersion=Self.currentVersion }
@@ -44,24 +46,62 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
                 throw CaseError.invalid("Registrazione facciale non valida")
             }
         }
+        try validateRegistrations()
         let implantsByID = Set(implants.map(\.id)); let validMUAs = Set(muas.filter { $0.state == .current }.map(\.id))
         for m in muas where m.state == .current { guard implantsByID.contains(m.implantID) else { throw CaseError.invalid("MUA senza impianto") } }
         for b in bars { guard Set(b.muaIDs).count == b.muaIDs.count else { throw CaseError.invalid("MUA duplicato nella barra") }; if b.state == .current { guard !b.muaIDs.isEmpty, Set(b.muaIDs).isSubset(of: validMUAs) else { throw CaseError.invalid("Barra con MUA non validi") } } }
         for g in guides { guard Set(g.implantIDs).count == g.implantIDs.count else { throw CaseError.invalid("Impianto duplicato nella dima") }; if g.state == .current { guard !g.implantIDs.isEmpty, Set(g.implantIDs).isSubset(of: implantsByID) else { throw CaseError.invalid("Dima senza impianti validi") } } }
     }
+    /// True only while a confirmed registration still matches the scan, its reference and the volume.
+    public func isRegistered(scanID: UUID) -> Bool {
+        guard let scan=scans.first(where: { $0.id == scanID }) else { return false }
+        if scanRegistrations?.contains(where: { $0.scanID == scanID && $0.state == .current }) == true { return true }
+        switch scan.kind {
+        case .facial: return faceAlignment?.faceID == scanID
+        case .intraoral: return faceAlignment?.intraoralID == scanID
+        case .dentalProposal:
+            // A proposal has no fit of its own: it is valid only in the pose of its registered reference.
+            guard let reference=scans.first(where: { $0.id == scan.referenceScanID }), reference.kind != .dentalProposal else { return false }
+            return reference.geometry.transform == scan.geometry.transform && isRegistered(scanID: reference.id)
+        case nil: return false
+        }
+    }
+    private func validateRegistrations() throws {
+        let records=scanRegistrations ?? []
+        guard Set(records.map(\.scanID)).count == records.count, records.allSatisfy(\.hasValidMetrics) else {
+            throw CaseError.invalid("Registrazione duplicata o con residui non validi")
+        }
+        let current=Dictionary(uniqueKeysWithValues: records.filter { $0.state == .current }.map { ($0.scanID,$0) })
+        for record in records {
+            guard let scan=scans.first(where: { $0.id == record.scanID }) else { throw CaseError.invalid("Registrazione senza scansione") }
+            // Missing references are allowed only while the registration must be redone.
+            guard record.state == .current else { continue }
+            guard volume?.id == record.volumeID, scan.kind != .dentalProposal, scan.geometry.mesh?.triangles.isEmpty == false else {
+                throw CaseError.invalid("Registrazione non coerente con volume o scansione")
+            }
+            switch record.target {
+            case .volume:
+                guard record.targetID == nil else { throw CaseError.invalid("Riferimento di registrazione non valido") }
+            case .surface:
+                guard let id=record.targetID, teeth.contains(where: { $0.id == id }) || segmentedStructures.contains(where: { $0.id == id }) else {
+                    throw CaseError.invalid("Superficie di riferimento mancante")
+                }
+            case .scan:
+                guard let id=record.targetID, isRegistered(scanID: id) else { throw CaseError.invalid("Scansione di riferimento non registrata") }
+                var next=record.targetID, visited: Set<UUID>=[record.scanID]
+                while let step=next {
+                    guard visited.insert(step).inserted else { throw CaseError.invalid("Riferimento circolare fra scansioni") }
+                    next=current[step].flatMap { $0.target == .scan ? $0.targetID : nil }
+                }
+            }
+        }
+    }
     /// Central export gate. No exporter may bypass it.
     func exportMesh(for id: UUID) throws -> Mesh {
         try validate()
         let scanCandidates: [(Object3D, Bool)] = scans.map { scan in
-            let ready: Bool
-            switch scan.kind {
-            case nil: ready=true
-            case .facial: ready=faceAlignment?.faceID == scan.id
-            case .intraoral: ready=faceAlignment?.intraoralID == scan.id
-            case .dentalProposal:
-                ready=faceAlignment != nil && faceAlignment?.intraoralID == scan.referenceScanID &&
-                    scans.contains { $0.id == scan.referenceScanID && $0.geometry.transform == scan.geometry.transform }
-            }
+            // Scans without a role predate registrations: blocked only once a registration has gone stale.
+            let ready=isRegistered(scanID: scan.id) || (scan.kind == nil && scanRegistrations?.contains { $0.scanID == scan.id } != true)
             return (scan.geometry,ready)
         }
         let candidates: [(Object3D, Bool)] = implants.map { ($0.geometry, true) } + muas.map { ($0.geometry, $0.state == .current) } + bars.map { ($0.geometry, $0.state == .current) } + guides.map { ($0.geometry, $0.state == .current) } + teeth.map { ($0.geometry, true) } + segmentedStructures.map { ($0.geometry, true) } + scanCandidates + nerves.map { ($0.geometry, true) } + archCurves.map { ($0.geometry, true) }

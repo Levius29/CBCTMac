@@ -4,6 +4,7 @@ import AppKit
 import Core
 import Imaging
 import Implants
+import Registration
 
 /// Reference CPU viewer. Clinical state is written only through Workspace/CaseStore.
 @MainActor struct ExamView: View {
@@ -29,6 +30,11 @@ import Implants
     @State private var implantCatalog: ImplantCatalog?
     @State private var catalogLoadError: String?
     @State private var showImplantContours = true
+    @State private var showScanContours = true
+    @State private var scanContours: ScanContours?
+    @State private var scanContourJob: Task<Void,Never>?
+    /// Kept with the plane it was cut on: a late result is never drawn on another section.
+    private struct ScanContours { let origin,normal: LPSPoint; let segments: [SectionSegment] }
     private var outlines: [ImplantMPRContour] {
         guard showImplantContours, mode != .panorex, let plane, let implantCatalog else { return [] }
         return workspace.store.value.implants.compactMap { implant in
@@ -77,6 +83,7 @@ import Implants
                         }
                     }
                 }
+                scanOutlineToggle
                 if let image {
                     GeometryReader { geo in
                         let w=min(geo.size.width,geo.size.height*aspect),h=w/aspect
@@ -88,6 +95,7 @@ import Implants
                                         guard let plane else{return};let points=drawing ? draft:measured
                                         for (i,p) in points.enumerated(){ let q=screen(p,plane:plane,size:im.size);if i==0{path.move(to:q)}else{path.addLine(to:q)};path.addEllipse(in:CGRect(x:q.x-2,y:q.y-2,width:4,height:4));path.move(to:q) }
                                     }.stroke(.yellow,lineWidth:1.5)
+                                    scanOutline(in:im.size)
                                     if let plane {
                                         ForEach(outlines) { outline in
                                             Path { path in
@@ -144,6 +152,9 @@ import Implants
             } else { Text("Seleziona i file di una sola serie. Le immagini rimangono in memoria per la sessione.").foregroundStyle(.secondary).frame(maxWidth:.infinity,maxHeight:.infinity) }
         }.padding()
         .onChange(of:workspace.store.value.volume?.id) { _ in reset() }
+        .onChange(of:workspace.sectionScans) { _,_ in updateScanContours(plane) }
+        .onChange(of:showScanContours) { _,_ in updateScanContours(plane) }
+        .onDisappear { scanContourJob?.cancel() }
         .onChange(of:activeCurve) { _ in prepare();refresh() }
         .onChange(of:mode) { _ in measured=[];measure=false;syncArcPosition();refresh() }
         .onChange(of:workspace.focusLPS) { _ in if !drawing && !measure {syncArcPosition();refresh()} }.onChange(of:angle) { _ in measured=[];refresh() }
@@ -154,6 +165,35 @@ import Implants
     private func loadImplantCatalog() {
         do { implantCatalog=try AppImplantCatalog.load();catalogLoadError=nil }
         catch { implantCatalog=nil;catalogLoadError="Catalogo impianti non disponibile: \(error.localizedDescription)" }
+    }
+    @ViewBuilder private var scanOutlineToggle: some View {
+        if !workspace.sectionScans.isEmpty && mode != .panorex {
+            Toggle(workspace.registrationPreview == nil ? "Contorni scansioni":"Contorno dell'anteprima",isOn:$showScanContours).font(.caption)
+        }
+    }
+    @ViewBuilder private func scanOutline(in size: CGSize) -> some View {
+        if showScanContours,let plane,let cut=scanContours,cut.origin == plane.centerMM,cut.normal == plane.normal {
+            let color: Color=workspace.registrationPreview == nil ? .green:.orange
+            Path { path in
+                for s in cut.segments { path.move(to:screen(s.a,plane:plane,size:size));path.addLine(to:screen(s.b,plane:plane,size:size)) }
+            }.stroke(color,lineWidth:1)
+        }
+    }
+    private func updateScanContours(_ plane: Plane?) {
+        scanContourJob?.cancel()
+        guard showScanContours,let plane else{scanContours=nil;return}
+        let scans=workspace.sectionScans,origin=plane.centerMM,normal=plane.normal
+        guard !scans.isEmpty else{scanContours=nil;return}
+        scanContourJob=Task {
+            let segments=await Task.detached(priority:.userInitiated) {
+                scans.flatMap { object -> [SectionSegment] in
+                    guard let mesh=object.mesh else{return []}
+                    return (try? ScanSections.contour(mesh:mesh,pose:object.transform,origin:origin,normal:normal)) ?? []
+                }
+            }.value
+            guard !Task.isCancelled else{return}
+            scanContours=ScanContours(origin:origin,normal:normal,segments:segments)
+        }
     }
     private func levelRange(_ g:VolumeGrid)->ClosedRange<Double> {let r=g.intensityRange;return Double(r.lowerBound)...max(Double(r.lowerBound)+1,Double(r.upperBound))}
     private func offsetRange(_ g:VolumeGrid)->ClosedRange<Double> {let d=g.boundsCornersMM.compactMap{Measurements.distanceMM(center,$0)}.max() ?? 1;return -max(1,d)...max(1,d)}
@@ -208,7 +248,7 @@ import Implants
                     else {let a:AnatomicalView = mode == .axial ? .axial:(mode == .coronal ? .coronal:.sagittal);base=try Plane(a,through:center,widthMM:1,heightMM:1)}
                     let c=workspace.focusLPS ?? center;p=try Plane(centerMM:c,rightAxis:base.rightAxis,downAxis:base.downAxis,widthMM:1,heightMM:1).fitted(to:g)
                 }
-                plane=p;labels=p.labels;aspect=p.widthMM/p.heightMM;let w=max(1,min(320,Int(320*min(1,aspect)))),h=max(1,min(320,Int(320/min(max(aspect,1),320))));rec=try Reconstruction.slice(g,plane:p,width:w,height:h)
+                plane=p;updateScanContours(p);labels=p.labels;aspect=p.widthMM/p.heightMM;let w=max(1,min(320,Int(320*min(1,aspect)))),h=max(1,min(320,Int(320/min(max(aspect,1),320))));rec=try Reconstruction.slice(g,plane:p,width:w,height:h)
             }
             let data=Data(rec.grayscale(wl,inverted:result.monochromeInverted));guard let provider=CGDataProvider(data:data as CFData) else{throw ImagingError.invalid("Immagine non disponibile")}
             image=CGImage(width:rec.width,height:rec.height,bitsPerComponent:8,bitsPerPixel:8,bytesPerRow:rec.width,space:CGColorSpaceCreateDeviceGray(),bitmapInfo:CGBitmapInfo(rawValue:0),provider:provider,decode:nil,shouldInterpolate:false,intent:.defaultIntent);renderError=nil
