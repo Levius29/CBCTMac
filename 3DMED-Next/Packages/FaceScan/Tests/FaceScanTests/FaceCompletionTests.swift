@@ -54,7 +54,7 @@ final class FaceCompletionTests: XCTestCase {
         let dir=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
         defer { try? FileManager.default.removeItem(at:dir) }
-        let png=try XCTUnwrap(Data(base64Encoded:"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0uUAAAAASUVORK5CYII="))
+        let png=try XCTUnwrap(Data(base64Encoded:"iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGO805PHwMDAxMDAwMDAAAAWoAHaRHXaBgAAAABJRU5ErkJggg=="))
         let mesh=Mesh(vertices:cloud,triangles:[Triangle(0,1,2),Triangle(0,2,3)])
         let face=TexturedFace(mesh:mesh,coordinates:[UV(0,0),UV(1,0),UV(0,1),UV(0.5,0.5)],
             uvTriangles:[Triangle(0,1,2),Triangle(3,2,1)],materialNames:["skin","skin"],textures:["skin":png])
