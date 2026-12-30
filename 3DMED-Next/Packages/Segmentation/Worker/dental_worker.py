@@ -124,9 +124,12 @@ def predict(input_path, model, directory):
     # Copy only to the per-job private local directory, never the network.
     shutil.copyfile(input_path, incoming / "case_0000.nii.gz")
     try:
+        # v2.2.1 used perform_everything_on_gpu; later versions renamed it.
+        import inspect
+        params = inspect.signature(nnUNetPredictor).parameters
+        flag = "perform_everything_on_device" if "perform_everything_on_device" in params else "perform_everything_on_gpu"
         predictor = nnUNetPredictor(device=torch.device("cpu"),
-                                   perform_everything_on_device=False,
-                                   use_mirroring=True, verbose=False)
+                                   use_mirroring=True, verbose=False, **{flag: False})
         predictor.initialize_from_trained_model_folder(
             str(model), use_folds=(0,), checkpoint_name="checkpoint_final.pth")
         predictor.predict_from_files(str(incoming), str(outgoing),
