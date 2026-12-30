@@ -66,8 +66,14 @@ public enum ImplantSections {
         // This removes triangulation diagonals and coplanar cap centres, not anatomical detail.
         let ref:V=abs(n.x)<0.9 ? .init(1,0,0) : .init(0,1,0)
         let raw=ref-n*dot(ref,n),u=raw/norm(raw),v=cross(n,u)
-        let sorted=candidates.map {p in Projected(x:dot(p-origin,u),y:dot(p-origin,v),p:p)}
-            .sorted {a,b in a.x==b.x ? a.y<b.y : a.x<b.x}
+        // Explicit types: a single chained expression exceeds the type checker's time limit.
+        let projected:[Projected]=candidates.map { (p:V)->Projected in
+            let d:V=p-origin
+            return Projected(x:dot(d,u),y:dot(d,v),p:p)
+        }
+        let sorted:[Projected]=projected.sorted { (a:Projected,b:Projected)->Bool in
+            a.x==b.x ? a.y<b.y : a.x<b.x
+        }
         func half(_ points:[Projected]) -> [Projected] {
             var hull:[Projected]=[]
             for p in points {
