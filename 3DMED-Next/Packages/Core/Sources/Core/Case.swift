@@ -24,6 +24,8 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
     public var scanRegistrations: [ScanRegistration]?
     public var segmentedStructures: [SegmentedStructure] = []
     public var guides: [Guide] = []
+    /// Misure prese sulle sezioni; nil nei casi che non ne hanno mai avute.
+    public var measures: [CaseMeasure]?
     public init(id: UUID = UUID(), name: String = "Nuovo caso") { self.id=id; self.name=name; self.schemaVersion=Self.currentVersion }
     public func validate() throws {
         guard schemaVersion == Self.currentVersion else { throw CaseError.unsupportedVersion(schemaVersion) }
@@ -45,6 +47,11 @@ public struct Case: Codable, Equatable, Identifiable, Sendable {
                   [a.oralRMSMM,a.faceRMSMM].allSatisfy({ $0.isFinite && $0 >= 0 }) else {
                 throw CaseError.invalid("Registrazione facciale non valida")
             }
+        }
+        let readings = measures ?? []
+        guard Set(readings.map(\.id)).count == readings.count,
+              readings.allSatisfy({ (2...3).contains($0.points.count) && $0.points.allSatisfy(\.isFinite) }) else {
+            throw CaseError.invalid("Misura non valida")
         }
         try validateRegistrations()
         let implantsByID = Set(implants.map(\.id)); let validMUAs = Set(muas.filter { $0.state == .current }.map(\.id))

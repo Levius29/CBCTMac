@@ -504,13 +504,14 @@ enum StudioPhase: String, CaseIterable, Identifiable {
     }
 
     @ViewBuilder private var measureList: some View {
-        if !viewer.measures.isEmpty {
-            box("Misure (non salvate nel caso)") {
-                ForEach(viewer.measures) { m in
+        let measures = workspace.store.value.measures ?? []
+        if !measures.isEmpty {
+            box("Misure") {
+                ForEach(measures) { m in
                     HStack {
                         Text("\(m.isAngle ? "Angolo" : "Distanza")  \(m.text)").font(.caption.monospacedDigit())
                         Spacer()
-                        Button { viewer.measures.removeAll { $0.id == m.id } } label: { Image(systemName: "trash") }.buttonStyle(.plain)
+                        Button { workspace.edit { $0.measures?.removeAll { $0.id == m.id } } } label: { Image(systemName: "trash") }.buttonStyle(.plain)
                     }
                 }
             }

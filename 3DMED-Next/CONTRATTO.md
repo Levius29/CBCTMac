@@ -117,6 +117,8 @@ Imaging mantiene la proprietà esclusiva della griglia e scrive un NIfTI-1 .nii.
 
 ## 11. Registrazione multimodale (addendum compatibile schema 1)
 
+`Case.measures` è opzionale: distanze (due punti) e angoli (tre) in LPS, salvati col caso.
+
 `Case.scanRegistrations` è opzionale (assente nei casi precedenti, che restano leggibili). Ogni `ScanRegistration` descrive una registrazione rigida confermata: UUID di revisione, scansione, volume, riferimento usato (`volume`, `surface` = dente o segmento, `scan` = altra scansione registrata), residui in mm, copertura, incertezza stimata, stato. La posa resta una sola, in `Scan.geometry.transform`: il record non la duplica. Un vecchio eseguibile può ignorare e perdere il campo: non risalvare con versioni precedenti.
 
 - `Case.isRegistered(scanID:)` è l'unica risposta alla domanda «questa scansione è nel riferimento del paziente?». Vale per il record corrente, per `faceAlignment` del flusso facciale e per la proposta dentale con la stessa posa della sua IOS registrata. Vista combinata, contorni sulle sezioni, dima ed export la usano; nessun modulo tiene una conferma propria.

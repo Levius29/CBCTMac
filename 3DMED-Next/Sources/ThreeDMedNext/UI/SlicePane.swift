@@ -168,7 +168,7 @@ import Registration
             result.strokes.append(PaneOverlay.Stroke(path: path,
                 color: workspace.registrationPreview == nil ? Color.green : Lime.reference, width: 1))
         }
-        for m in viewer.measures { result.measure(m.points, text: m.text, geometry: geometry, color: .white) }
+        for m in workspace.store.value.measures ?? [] { result.measure(m.points, text: m.text, geometry: geometry, color: .white) }
         if viewer.tool == .distance || viewer.tool == .angle, !viewer.draft.isEmpty {
             result.measure(viewer.draft, text: nil, geometry: geometry, color: Lime.accent)
         }
@@ -408,7 +408,8 @@ import Registration
             guard pane != .panorex else { return }
             viewer.draft.append(p)
             if viewer.draft.count == (viewer.tool == .angle ? 3 : 2) {
-                viewer.measures.append(ScreenMeasure(points: viewer.draft)); viewer.draft = []
+                let measure = CaseMeasure(points: viewer.draft)
+                if workspace.performStoreEdit({ store in try store.edit { $0.measures = ($0.measures ?? []) + [measure] } }) { viewer.draft = [] }
             }
         case .arch:
             if pane == .axial { viewer.draft.append(p) }

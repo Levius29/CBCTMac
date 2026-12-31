@@ -53,10 +53,7 @@ enum ViewerTool: String, CaseIterable, Identifiable {
     }
 }
 
-/// Misura di lettura: vive nella sessione, non entra nel caso.
-struct ScreenMeasure: Identifiable {
-    let id = UUID()
-    let points: [LPSPoint]
+extension CaseMeasure {
     var isAngle: Bool { points.count == 3 }
     var text: String {
         if isAngle {
@@ -87,7 +84,6 @@ struct ScreenMeasure: Identifiable {
     /// Punti dell'arcata o del nervo durante il trascinamento di un punto esistente.
     @Published var editing: (id: UUID, points: [LPSPoint])?
     @Published var implantPreview: Implant?
-    @Published var measures: [ScreenMeasure] = []
     @Published var slabMM = 8.0
     /// Contorni delle scansioni registrate sulle sezioni.
     @Published var showScanContours = true
@@ -106,7 +102,7 @@ struct ScreenMeasure: Identifiable {
     }
 
     func reset(for grid: VolumeGrid?) {
-        zoom = [:]; pan = [:]; maximized = nil; draft = []; editing = nil; implantPreview = nil; measures = []
+        zoom = [:]; pan = [:]; maximized = nil; draft = []; editing = nil; implantPreview = nil
         tool = .navigate
         if let grid { autoContrast(grid) }
     }

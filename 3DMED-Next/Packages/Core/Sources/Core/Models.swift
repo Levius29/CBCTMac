@@ -2,6 +2,13 @@ import Foundation
 
 public enum StructureLabel: String, Codable, Sendable { case tooth, bone, nerve }
 public enum BuildState: String, Codable, Sendable { case current, needsRebuild }
+/// Distanza (due punti) o angolo (tre, col vertice in mezzo) in coordinate LPS.
+public struct CaseMeasure: Codable, Equatable, Identifiable, Sendable {
+    public let id: UUID
+    public var points: [LPSPoint]
+    public init(id: UUID = UUID(), points: [LPSPoint]) { self.id = id; self.points = points }
+}
+
 public struct Volume: SpatialObject {
     public var geometry: Object3D
     public var name: String
