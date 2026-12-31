@@ -27,8 +27,14 @@ public enum MUAPlanning {
         public let id: String, connection: Connection
         public let diameterMM: Double, cuffHeightMM: Double, angleDegrees: Double
         public let source: String
-        public init(id: String, connection: Connection, diameterMM: Double, cuffHeightMM: Double, angleDegrees: Double, source: String) {
+        public let longSideHeightMM: Double?, totalHeightMM: Double?
+        public let disabledReason: String?, torqueNote: String?
+        public var isSelectable: Bool { disabledReason == nil }
+        public init(id: String, connection: Connection, diameterMM: Double, cuffHeightMM: Double, angleDegrees: Double, source: String,
+                    longSideHeightMM: Double? = nil, totalHeightMM: Double? = nil, disabledReason: String? = nil, torqueNote: String? = nil) {
             self.id=id; self.connection=connection; self.diameterMM=diameterMM; self.cuffHeightMM=cuffHeightMM; self.angleDegrees=angleDegrees; self.source=source
+            self.longSideHeightMM=longSideHeightMM; self.totalHeightMM=totalHeightMM
+            self.disabledReason=disabledReason; self.torqueNote=torqueNote
         }
     }
     public struct Indexing: Sendable {
@@ -63,20 +69,21 @@ public enum MUAPlanning {
                 guard !i.id.isEmpty, ids.insert(i.id).inserted, !i.source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                       !i.connection.manufacturer.isEmpty, !i.connection.interface.isEmpty,
                       i.diameterMM.isFinite, i.diameterMM > 0, i.cuffHeightMM.isFinite, i.cuffHeightMM >= 0,
-                      i.angleDegrees.isFinite, (0..<90).contains(i.angleDegrees) else { throw Failure.invalidCatalog }
+                      i.angleDegrees.isFinite, (0..<90).contains(i.angleDegrees),
+                      [i.longSideHeightMM, i.totalHeightMM].compactMap({ $0 }).allSatisfy({ $0.isFinite && $0 >= i.cuffHeightMM }) else { throw Failure.invalidCatalog }
                 // Canonical Alpha-Bio adapter key: "Alpha-Bio". Never alias CS and CHC.
                 if i.connection.manufacturer == "Alpha-Bio" {
-                    guard ["CS", "CHC"].contains(i.connection.interface),
+                    guard ["CS", "CHC", "IH"].contains(i.connection.interface),
                           (i.diameterMM == 4.8 && [0.0,17.0,30.0].contains(i.angleDegrees)) ||
                           (i.diameterMM == 3.5 && i.angleDegrees == 0) else { throw Failure.invalidCatalog }
                 }
             }
             self.items=items.sorted { $0.id < $1.id }
         }
-        public func compatible(with pose: ImplantPose) -> [CatalogItem] { items.filter { $0.connection == pose.connection } }
+        public func compatible(with pose: ImplantPose) -> [CatalogItem] { items.filter { $0.connection == pose.connection && $0.isSelectable } }
         public func axis(for s: Selection, on pose: ImplantPose, indexing: Indexing) throws -> Axis {
             guard s.implantID == pose.id, s.connection == pose.connection,
-                  let i = items.first(where: { $0.id == s.itemID }), i.connection == pose.connection else { throw Failure.incompatible }
+                  let i = items.first(where: { $0.id == s.itemID }), i.connection == pose.connection, i.isSelectable else { throw Failure.incompatible }
             guard i.angleDegrees == 0 ? s.index == 0 : (0..<indexing.count).contains(s.index) else { throw Failure.invalidIndex }
             let angle = i.angleDegrees * .pi / 180
             let azimuth = (indexing.phaseDegrees + 360 * Double(s.index) / Double(indexing.count)) * .pi / 180

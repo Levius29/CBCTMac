@@ -23,14 +23,25 @@ public enum CoreMUAAdapter {
         guard row.sku == sku, row.diameterMM == implant.diameterMM, row.lengthMM == implant.lengthMM,
               row.diameterMM.isFinite, row.diameterMM > 0, row.lengthMM.isFinite, row.lengthMM > 0
         else { throw Failure.inconsistentIdentity }
-        guard row.manufacturer == "Alpha-Bio Tec.", row.family == "MultiNeO",
-              ["CS","CHC"].contains(row.connection) else { throw Failure.unsupportedConnection }
+        let manufacturer: String
+        switch (row.manufacturer, row.family, row.connection) {
+        case ("Alpha-Bio Tec.", "MultiNeO", "CS"), ("Alpha-Bio Tec.", "MultiNeO", "CHC"),
+             ("Alpha-Bio Tec.", "MultiNeO", "IH"), ("Alpha-Bio Tec.", "MultiNeO NiNA", "CS"),
+             ("Alpha-Bio Tec.", "MultiNeO NiNA", "CHC"),
+             ("Alpha-Bio Tec.", "DFI", "CS"), ("Alpha-Bio Tec.", "DFI", "IH"),
+             ("Alpha-Bio Tec.", "SPIRAL", "IH"), ("Alpha-Bio Tec.", "ICE", "IH"),
+             ("Alpha-Bio Tec.", "NICE", "CHC"):
+            manufacturer = "Alpha-Bio"
+        case ("Neodent", "Helix GM", "GM"), ("Neodent", "Drive GM", "GM"), ("Neodent", "Titamax GM", "GM"):
+            manufacturer = "Neodent"
+        default: throw Failure.unsupportedConnection
+        }
         let t=implant.geometry.transform
         guard t.isValid else { throw MUAPlanning.Failure.invalidPose }
         // Rotate a vector without subtracting large translations (precision).
         let rotation=RigidTransform(qx:t.qx,qy:t.qy,qz:t.qz,qw:t.qw)
         func vector(_ p:LPSPoint)->MUAPlanning.Vector { .init(p.x,p.y,p.z) }
-        return try .init(id:implant.id, connection:.init(manufacturer:"Alpha-Bio",interface:row.connection),
+        return try .init(id:implant.id, connection:.init(manufacturer:manufacturer,interface:row.connection),
                          platform:vector(t.translation), apical:vector(rotation.applying(to:.init(0,0,1))),
                          radialZero:vector(rotation.applying(to:.init(1,0,0))))
     }

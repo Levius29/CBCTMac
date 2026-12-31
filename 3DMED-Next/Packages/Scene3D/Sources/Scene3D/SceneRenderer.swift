@@ -43,16 +43,17 @@ public struct SceneItem: Equatable {
         self.geometry=geometry; self.color=color;self.material=material
     }
     public static func items(in c: Case) -> [Self] {
-        let titanium=SIMD4<Float>(0.35,0.65,0.85,1), ivory=SIMD4<Float>(0.93,0.88,0.74,1), stale=SIMD4<Float>(1,0.35,0.12,1)
+        let titanium=SIMD4<Float>(0.74,0.75,0.78,1), ivory=SIMD4<Float>(0.93,0.88,0.74,1), stale=SIMD4<Float>(1,0.35,0.12,1)
+        let violet=SIMD4<Float>(0.72,0.42,1,1)
         var result:[Self]=[]
         result += c.implants.map{Self($0.geometry,color:titanium)}
         result += c.teeth.map{Self($0.geometry,color:ivory)}
         result += c.muas.map{Self($0.geometry,color:$0.state == .current ? titanium:stale)}
         result += c.bars.map{Self($0.geometry,color:$0.state == .current ? titanium:stale)}
-        result += c.guides.map{Self($0.geometry,color:$0.state == .current ? SIMD4<Float>(0.3,0.8,0.6,1):stale)}
+        result += c.guides.map{Self($0.geometry,color:$0.state == .current ? SIMD4<Float>(0.92,0.93,0.9,1):stale)}
         result += c.scans.map{Self($0.geometry,color:ivory)}
-        result += c.segmentedStructures.map{Self($0.geometry,color:$0.label == .nerve ? SIMD4<Float>(1,0.3,0.2,1):ivory)}
-        result += c.nerves.map{Self($0.geometry,color:.init(1,0.3,0.2,1))}
+        result += c.segmentedStructures.map{Self($0.geometry,color:$0.label == .nerve ? violet:ivory)}
+        result += c.nerves.map{Self($0.geometry,color:violet)}
         return result
     }
 }
@@ -150,7 +151,9 @@ public final class SceneRenderer {
         let inv=simd_inverse(basis)
         origin=a+(x+y+z)*0.5
         worldToTex=simd_float4x4(columns:(h(f(inv.columns.0),0),h(f(inv.columns.1),0),h(f(inv.columns.2),0),h(f(inv*(origin-a)))))
-        volumeRadius=Float(simd_length(x)+simd_length(y)+simd_length(z))*0.5;radius=volumeRadius
+        // Metà della diagonale più lunga: la sfera che contiene il volume. Con la semisomma dei lati il 3D appariva piccolo.
+        let diagonals:[SIMD3<Double>]=[x+y+z,x+y-z,x-y+z,y+z-x]
+        volumeRadius=Float(diagonals.map{simd_length($0)}.max() ?? 0)*0.5;radius=volumeRadius
         stepMM=Float(v.minimumSpacingMM*0.5);volume=v
     }
     public func setItems(_ items:[SceneItem]) throws {

@@ -1,14 +1,32 @@
 {
   "schemaVersion": 1,
   "sources": [
-    "https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+    "Alpha-Bio Tec Product Catalog 995-0119 R20/07.2026; https://p.widencdn.net/ogit3p/Product_catalog",
+    "Neodent Product Catalog 2026 (CALIT.2040); https://www.straumann.com/content/dam/media-center/neodent/en-us/documents/catalog/product-catalog/CALIT.2040-Neodent-Catalog.pdf",
+    "Neodent GM Surgical Manual 10135; https://www.straumann.com/content/dam/media-center/neodent/en/documents/manual/10135_neodent_gm_manual_en_xx_lr_surgical.pdf"
   ],
   "pending": [
-    "32 REF reconciled with 3DMED-Next/Dati/impianti_mua.json; Neodent MUA and angled long-side heights still to integrate.",
-    "0.75 mm straight REF 5707/5727/5607/5627 listed with availability in 2027; excluded pending confirmation of availability.",
-    "Manufacturer CAD and exact indexing phase unverified. No torque values included."
+    "Quote nominali da Dati/impianti_mua.json; nessun CAD, nessuna stima.",
+    "Disponibilità 2027: tutte le sei REF marcate dalla fonte (quattro CS/CHC, due IH) non selezionabili.",
+    "Neodent solo zigomatici: non selezionabili nel flusso GM ordinario.",
+    "Indicizzazione dedotta; nessun valore di serraggio emesso; discordanza CHC angolato preservata."
   ],
   "items": [
+    {
+      "id": "ABT-MUA-5707",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CS"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5707; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.95,
+      "disabledReason": "disponibile dal 2027",
+      "torqueNote": null
+    },
     {
       "id": "ABT-MUA-5701",
       "connection": {
@@ -18,7 +36,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5701; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5701; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.7,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5702",
@@ -29,7 +51,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5702; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5702; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.7,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5703",
@@ -40,7 +66,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5703; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5703; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.7,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5704",
@@ -51,7 +81,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 4.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5704; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5704; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.7,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5705",
@@ -62,62 +96,26 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 5.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5705; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5705; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 7.7,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
-      "id": "ABT-MUA-5721",
+      "id": "ABT-MUA-5607",
       "connection": {
         "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
+        "interface": "CS"
       },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 1.5,
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.75,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5721; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5722",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 2.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5722; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5723",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 3.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5723; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5724",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 4.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5724; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5725",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 5.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5725; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5607; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 1.75,
+      "disabledReason": "disponibile dal 2027",
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5601",
@@ -128,7 +126,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 1.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5601; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5601; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.5,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5602",
@@ -139,7 +141,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 2.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5602; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5602; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.5,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5603",
@@ -150,7 +156,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 3.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5603; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5603; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.5,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5604",
@@ -161,7 +171,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 4.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5604; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5604; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.5,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5605",
@@ -172,62 +186,11 @@
       "diameterMM": 3.5,
       "cuffHeightMM": 5.5,
       "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5605; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5621",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 1.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5621; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5622",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 2.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5622; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5623",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 3.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5623; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5624",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 4.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5624; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5625",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 3.5,
-      "cuffHeightMM": 5.5,
-      "angleDegrees": 0,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5625; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5605; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.5,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5661",
@@ -238,7 +201,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5661; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5661; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5662",
@@ -249,7 +216,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5662; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5662; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5663",
@@ -260,40 +231,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5663; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5681",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 1.5,
-      "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5681; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5682",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 2.5,
-      "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5682; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
-    },
-    {
-      "id": "ABT-MUA-5683",
-      "connection": {
-        "manufacturer": "Alpha-Bio",
-        "interface": "CHC"
-      },
-      "diameterMM": 4.8,
-      "cuffHeightMM": 3.5,
-      "angleDegrees": 17,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5683; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5663; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5761",
@@ -304,7 +246,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5761; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5761; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5762",
@@ -315,7 +261,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5762; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5762; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
     },
     {
       "id": "ABT-MUA-5763",
@@ -326,7 +276,236 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5763; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5763; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5727",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5727; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.95,
+      "disabledReason": "disponibile dal 2027",
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5721",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5721; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5722",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5722; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5723",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5723; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5724",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5724; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5725",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5725; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 7.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5627",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5627; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 1.75,
+      "disabledReason": "disponibile dal 2027",
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5621",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5621; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5622",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5622; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5623",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5623; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5624",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5624; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5625",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5625; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5681",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5681; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": "discordanza: Product Catalog R20 dice 30 Ncm, Alpha Arch Catalog dice 20 Ncm"
+    },
+    {
+      "id": "ABT-MUA-5682",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5682; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": "discordanza: Product Catalog R20 dice 30 Ncm, Alpha Arch Catalog dice 20 Ncm"
+    },
+    {
+      "id": "ABT-MUA-5683",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "CHC"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5683; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": "discordanza: Product Catalog R20 dice 30 Ncm, Alpha Arch Catalog dice 20 Ncm"
     },
     {
       "id": "ABT-MUA-5781",
@@ -337,7 +516,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 1.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5781; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5781; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": "discordanza: Product Catalog R20 dice 30 Ncm, Alpha Arch Catalog dice 20 Ncm"
     },
     {
       "id": "ABT-MUA-5782",
@@ -348,7 +531,11 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 2.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5782; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5782; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": "discordanza: Product Catalog R20 dice 30 Ncm, Alpha Arch Catalog dice 20 Ncm"
     },
     {
       "id": "ABT-MUA-5783",
@@ -359,7 +546,671 @@
       "diameterMM": 4.8,
       "cuffHeightMM": 3.5,
       "angleDegrees": 30,
-      "source": "Alpha-Bio Tec. 2026 product catalog, Alpha Arch reference table, REF 5783; https://eshop.alphabio-iberia.com/wp-content/uploads/2026/07/00-catalogo-de-productos-alphabio-tec-end.pdf#page=46"
+      "source": "AB p.64-67, 88-89, 116-119; REF 5783; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": "discordanza: Product Catalog R20 dice 30 Ncm, Alpha Arch Catalog dice 20 Ncm"
+    },
+    {
+      "id": "ABT-MUA-5717",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5717; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.95,
+      "disabledReason": "disponibile dal 2027",
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5711",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5711; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5712",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5712; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5713",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5713; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5714",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5714; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5715",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5715; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 7.7,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5617",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.75,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5617; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 1.75,
+      "disabledReason": "disponibile dal 2027",
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5611",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5611; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 2.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5612",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5612; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 3.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5613",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5613; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 4.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5614",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5614; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 5.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5615",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5615; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": 6.5,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5671",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5671; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5672",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5672; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5673",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5673; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5771",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 30,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5771; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5772",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 30,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5772; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "ABT-MUA-5773",
+      "connection": {
+        "manufacturer": "Alpha-Bio",
+        "interface": "IH"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 30,
+      "source": "AB p.64-67, 88-89, 116-119; REF 5773; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.243",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 0.8,
+      "angleDegrees": 0,
+      "source": "ND p.19, p.69; REF 115.243; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.244",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "ND p.19, p.69; REF 115.244; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.245",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "ND p.19, p.69; REF 115.245; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.246",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "ND p.19, p.69; REF 115.246; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.247",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "ND p.19, p.69; REF 115.247; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.248",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "ND p.19, p.69; REF 115.248; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.255",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 0.8,
+      "angleDegrees": 0,
+      "source": "ND p.20 (Micro Abutment); REF 115.255; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.256",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 0,
+      "source": "ND p.20 (Micro Abutment); REF 115.256; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.257",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 0,
+      "source": "ND p.20 (Micro Abutment); REF 115.257; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.258",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 0,
+      "source": "ND p.20 (Micro Abutment); REF 115.258; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.259",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 4.5,
+      "angleDegrees": 0,
+      "source": "ND p.20 (Micro Abutment); REF 115.259; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.260",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 3.5,
+      "cuffHeightMM": 5.5,
+      "angleDegrees": 0,
+      "source": "ND p.20 (Micro Abutment); REF 115.260; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": null,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.275",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 17,
+      "source": "ND p.69; REF 115.275; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 2.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.276",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 17,
+      "source": "ND p.69; REF 115.276; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.277",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 17,
+      "source": "ND p.69; REF 115.277; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.278",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 30,
+      "source": "ND p.69; REF 115.278; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 3.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.279",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 30,
+      "source": "ND p.69; REF 115.279; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.280",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 3.5,
+      "angleDegrees": 30,
+      "source": "ND p.69; REF 115.280; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "disabledReason": null,
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.281",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 45,
+      "source": "ND p.69; REF 115.281; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": "solo impianti zigomatici",
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.282",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 45,
+      "source": "ND p.69; REF 115.282; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "disabledReason": "solo impianti zigomatici",
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.302",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 45,
+      "source": "ND p.69; REF 115.302; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": "slim; solo zigomatici",
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.303",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 45,
+      "source": "ND p.69; REF 115.303; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "disabledReason": "slim; solo zigomatici",
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.300",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 52,
+      "source": "ND p.69; REF 115.300; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 4.9,
+      "totalHeightMM": null,
+      "disabledReason": "solo zigomatici",
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.301",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 52,
+      "source": "ND p.69; REF 115.301; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.9,
+      "totalHeightMM": null,
+      "disabledReason": "solo zigomatici",
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.285",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 1.5,
+      "angleDegrees": 60,
+      "source": "ND p.69; REF 115.285; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 5.6,
+      "totalHeightMM": null,
+      "disabledReason": "solo zigomatici",
+      "torqueNote": null
+    },
+    {
+      "id": "NEO-MUA-115.286",
+      "connection": {
+        "manufacturer": "Neodent",
+        "interface": "GM"
+      },
+      "diameterMM": 4.8,
+      "cuffHeightMM": 2.5,
+      "angleDegrees": 60,
+      "source": "ND p.69; REF 115.286; 3DMED-Next/Dati/impianti_mua.json",
+      "longSideHeightMM": 6.6,
+      "totalHeightMM": null,
+      "disabledReason": "solo zigomatici",
+      "torqueNote": null
     }
   ]
 }

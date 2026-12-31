@@ -1,8 +1,25 @@
 import Foundation
 import Core
 
-public enum RegistrationFailure: Error, Equatable {
+public enum RegistrationFailure: Error, Equatable, LocalizedError {
     case invalidMesh, invalidSelection, invalidSettings, insufficientOverlap, stalePreview, missingVolume, unsupportedFormat, malformedFile, unitRequired
+    case mirroredCorrespondences, referenceNotRegistered, unreliable
+    public var errorDescription: String? {
+        switch self {
+        case .invalidMesh: return "Superficie non valida o vuota."
+        case .invalidSelection: return "La regione scelta è vuota o non appartiene alla superficie."
+        case .invalidSettings: return "Parametri di calcolo non validi."
+        case .insufficientOverlap: return "La scansione e il riferimento non si sovrappongono abbastanza: controllare i reperi."
+        case .stalePreview: return "Il caso è cambiato dopo il calcolo: ricalcolare la proposta."
+        case .missingVolume: return "Serve una TAC caricata."
+        case .unsupportedFormat: return "Formato non supportato."
+        case .malformedFile: return "File incompleto o danneggiato."
+        case .unitRequired: return "Dichiarare l'unità di misura del file."
+        case .mirroredCorrespondences: return "I reperi corrispondono solo specchiando la scansione: destra e sinistra scambiate, oppure file speculare."
+        case .referenceNotRegistered: return "La scansione di riferimento non ha una registrazione valida."
+        case .unreliable: return "Registrazione inaffidabile: non può essere confermata."
+        }
+    }
 }
 
 /// Explicit selections: scan vertices on teeth, target triangles on teeth in LPS.
@@ -14,14 +31,77 @@ public struct DentalSelection: Sendable {
         self.excludedScanVertices = excludedScanVertices; self.excludedTargetTriangles = excludedTargetTriangles
     }
 }
+/// Statistics of unsigned residuals, mm. Percentiles use linear interpolation.
+public struct ResidualDistribution: Equatable, Sendable {
+    public let count: Int
+    public let meanMM, rmsMM, medianMM, p90MM, p95MM, maxMM: Double
+    private let sorted: [Double]
+    public init?(_ values: [Double]) {
+        guard !values.isEmpty, values.allSatisfy({ $0.isFinite && $0 >= 0 }) else { return nil }
+        let s=values.sorted(), n=Double(s.count)
+        func percentile(_ q: Double) -> Double {
+            let x=q*(n-1), i=Int(x); return i+1 < s.count ? s[i]+(s[i+1]-s[i])*(x-Double(i)) : s[i]
+        }
+        sorted=s;count=s.count;meanMM=s.reduce(0,+)/n;rmsMM=(s.reduce(0) { $0+$1*$1 }/n).squareRoot()
+        medianMM=percentile(0.5);p90MM=percentile(0.9);p95MM=percentile(0.95);maxMM=s[s.count-1]
+        guard meanMM.isFinite, rmsMM.isFinite else { return nil }
+    }
+    /// Counts below the first edge, between edges, and from the last edge up. Edges must be ascending.
+    public func histogram(edgesMM edges: [Double]) -> [Int] {
+        var counts=[Int](repeating:0,count:edges.count+1)
+        for v in sorted { counts[edges.firstIndex { v < $0 } ?? edges.count] += 1 }
+        return counts
+    }
+}
+/// Reasons not to trust a fit. A low residual alone proves nothing: a plane fits a plane anywhere.
+public enum RegistrationIssue: Equatable, Sendable {
+    case notConverged
+    case insufficientOverlap(fraction: Double)
+    /// Residual growth, mm per mm, along the least constrained motion.
+    case underconstrained(constraint: Double)
+    /// Another pose this far away explains the data equally well.
+    case ambiguous(distanceMM: Double)
+    /// Scan triangles wind the opposite way to the reference; handled, but worth checking the export.
+    case reversedNormals
+    public var isBlocking: Bool { self != .reversedNormals }
+    public var message: String {
+        switch self {
+        case .notConverged: return "Il calcolo non si è stabilizzato: controllare i reperi iniziali."
+        case .insufficientOverlap(let f): return String(format:"Solo il %.0f%% della regione scelta ha un riscontro nel riferimento.",f*100)
+        case .underconstrained(let c): return String(format:"Geometria insufficiente: spostando la scansione di 1 mm nella direzione più libera l'errore cambia di soli %.2f mm. Includere altri denti o superfici.",c)
+        case .ambiguous(let d): return String(format:"Esiste un'altra posizione ugualmente valida, distante fino a %.2f mm. Aggiungere reperi o ampliare la regione.",d)
+        case .reversedNormals: return "La scansione ha le facce orientate al contrario rispetto al riferimento: gestito, ma verificare l'esportazione."
+        }
+    }
+}
 public struct SurfaceReport: Sendable {
-    public let meanMM, maxMM, rmsMM: Double
-    /// One entry per scan vertex; nil means outside the dental selection or masked.
+    /// Every measured vertex of the selection, outliers included.
+    public let distribution: ResidualDistribution
+    /// Only vertices with a valid counterpart: the quality of the fit where the surfaces overlap.
+    public let overlapDistribution: ResidualDistribution
+    /// One entry per scan vertex; nil means outside the selection, or without a measurable counterpart.
     public let distancesMM: [Double?]
+    /// Fraction of the selection with a valid counterpart, 0...1.
+    public let overlap: Double
+    public let inlierCount: Int
+    /// Residual growth, mm per mm, along the least constrained motion; 0 = free to slide.
+    public let constraint: Double
+    /// Residual where the surfaces overlap divided by `constraint`: how far the scan could slide along
+    /// its freest motion before the error would show. Covers the selected region only; it grows with
+    /// distance from it. A geometric estimate, not an accuracy guarantee.
+    public var uncertaintyMM: Double { constraint > 0 ? overlapDistribution.rmsMM/constraint : .infinity }
+    /// Farthest equally good pose found by restarting, mm.
+    public let ambiguityMM: Double
+    /// Farthest movement of a selected point between the starting pose and the result, mm.
+    public let correctionMM: Double
     public let iterations: Int
     public let converged: Bool
-    public let inlierCount: Int
+    public let issues: [RegistrationIssue]
     public let transform: RigidTransform
+    public var meanMM: Double { distribution.meanMM }
+    public var maxMM: Double { distribution.maxMM }
+    public var rmsMM: Double { distribution.rmsMM }
+    public var isReliable: Bool { !issues.contains(where:\.isBlocking) }
     /// Fixed legend selected by caller, not a clinical tolerance. Gray = excluded.
     public func colors(scaleMM: Double) -> [ResidualColor] {
         distancesMM.map { value in
@@ -34,144 +114,88 @@ public struct SurfaceReport: Sendable {
 public struct ResidualColor: Equatable, Sendable {
     public let r,g,b: Double
 }
-private struct Face: Sendable {
-    let a,b,c: LPSPoint
-    var center: LPSPoint { (a+b+c)/3 }
-    // Closest point on a nondegenerate triangle, including edges and vertices.
-    func closest(_ p: LPSPoint) -> LPSPoint {
-        let ab=b-a, ac=c-a, ap=p-a
-        let d1=ab.dot(ap), d2=ac.dot(ap)
-        if d1 <= 0 && d2 <= 0 { return a }
-        let bp=p-b, d3=ab.dot(bp), d4=ac.dot(bp)
-        if d3 >= 0 && d4 <= d3 { return b }
-        let vc=d1*d4-d3*d2
-        if vc <= 0 && d1 >= 0 && d3 <= 0 { return a+ab*(d1/(d1-d3)) }
-        let cp=p-c, d5=ab.dot(cp), d6=ac.dot(cp)
-        if d6 >= 0 && d5 <= d6 { return c }
-        let vb=d5*d2-d1*d6
-        if vb <= 0 && d2 >= 0 && d6 <= 0 { return a+ac*(d2/(d2-d6)) }
-        let va=d3*d6-d5*d4
-        if va <= 0 && d4-d3 >= 0 && d5-d6 >= 0 { return b+(c-b)*((d4-d3)/((d4-d3)+(d5-d6))) }
-        let inv=1/(va+vb+vc)
-        return a+ab*(vb*inv)+ac*(vc*inv)
-    }
-}
-private struct Bounds: Sendable {
-    let lo,hi: LPSPoint
-    init(_ faces: [Face]) {
-        var l=faces[0].a, h=l
-        for f in faces { for p in [f.a,f.b,f.c] {
-            l = .init(min(l.x,p.x),min(l.y,p.y),min(l.z,p.z))
-            h = .init(max(h.x,p.x),max(h.y,p.y),max(h.z,p.z))
-        }}
-        lo=l; hi=h
-    }
-    func distance2(_ p: LPSPoint) -> Double {
-        let x=max(0,max(lo.x-p.x,p.x-hi.x)), y=max(0,max(lo.y-p.y,p.y-hi.y)), z=max(0,max(lo.z-p.z,p.z-hi.z))
-        return x*x+y*y+z*z
-    }
-}
-private indirect enum BVH: Sendable {
-    case leaf(Bounds,[Face]), node(Bounds,BVH,BVH)
-    var bounds: Bounds { switch self { case .leaf(let b,_), .node(let b,_,_): return b } }
-    init(_ faces: [Face]) {
-        let b=Bounds(faces)
-        if faces.count <= 8 { self = .leaf(b,faces); return }
-        let d=b.hi-b.lo
-        let axis = d.x >= max(d.y,d.z) ? 0 : (d.y >= d.z ? 1 : 2)
-        func component(_ p: LPSPoint) -> Double { axis == 0 ? p.x : (axis == 1 ? p.y : p.z) }
-        let sorted=faces.sorted { component($0.center) < component($1.center) }
-        let m=sorted.count/2
-        self = .node(b,BVH(Array(sorted[..<m])),BVH(Array(sorted[m...])))
-    }
-    func nearest(_ p: LPSPoint, best: inout LPSPoint, distance: inout Double) {
-        guard bounds.distance2(p) <= distance else { return }
-        switch self {
-        case .leaf(_,let faces):
-            for f in faces { let q=f.closest(p), d=(p-q).lengthSquared
-                if d < distance { best=q; distance=d }
-            }
-        case .node(_,let a,let b):
-            if a.bounds.distance2(p) <= b.bounds.distance2(p) {
-                a.nearest(p,best:&best,distance:&distance); b.nearest(p,best:&best,distance:&distance)
-            } else { b.nearest(p,best:&best,distance:&distance); a.nearest(p,best:&best,distance:&distance) }
-        }
-    }
-    func nearest(_ p: LPSPoint) -> (LPSPoint,Double) {
-        var best=LPSPoint.zero, d=Double.infinity
-        nearest(p,best:&best,distance:&d)
-        return (best,sqrt(d))
-    }
-}
 public enum SurfaceRegistration {
-    /// Point-to-triangle ICP with an explicit dental mask and a distance cutoff.
-    /// The report includes all selected residuals, not just the inliers used for fitting.
+    /// Mesh to mesh with explicit masks; same engine and report as the general form below.
     public static func refine(scan: Mesh, targetLPS: Mesh, selection: DentalSelection,
                               initial: RigidTransform, cutoffMM: Double = 2,
-                              maxIterations: Int = 50, toleranceMM: Double = 0.0001) throws -> SurfaceReport {
-        guard scan.isValid, targetLPS.isValid, initial.isValid else { throw RegistrationFailure.invalidMesh }
-        guard cutoffMM.isFinite, cutoffMM > 0, toleranceMM.isFinite, toleranceMM > 0, (1...500).contains(maxIterations) else { throw RegistrationFailure.invalidSettings }
-        guard selection.scanVertices.union(selection.excludedScanVertices).allSatisfy(scan.vertices.indices.contains),
-              selection.targetTriangles.union(selection.excludedTargetTriangles).allSatisfy(targetLPS.triangles.indices.contains) else { throw RegistrationFailure.invalidSelection }
-        let indices=selection.scanVertices.subtracting(selection.excludedScanVertices).sorted()
-        let faces=selection.targetTriangles.subtracting(selection.excludedTargetTriangles).sorted().compactMap { i -> Face? in
-            let t=targetLPS.triangles[i], a=targetLPS.vertices[t.a], b=targetLPS.vertices[t.b], c=targetLPS.vertices[t.c]
-            return (b-a).cross(c-a).lengthSquared > 1e-20 ? Face(a:a,b:b,c:c) : nil
-        }
-        guard indices.count >= 3, !faces.isEmpty else { throw RegistrationFailure.invalidSelection }
-        let tree=BVH(faces)
-        var pose=initial, converged=false, iterations=0
-        for step in 1...maxIterations {
-            var source=[LPSPoint](), target=[LPSPoint]()
-            for i in indices {
-                let (q,d)=tree.nearest(pose.applying(to:scan.vertices[i]))
-                if d <= cutoffMM { source.append(scan.vertices[i]); target.append(q) }
-            }
-            guard source.count >= 3 else { throw RegistrationFailure.insufficientOverlap }
-            let next=try PointRegistration.align(source:source,target:target).transform
-            let movement=source.map { next.applying(to:$0).distance(to:pose.applying(to:$0)) }.max() ?? .infinity
-            pose=next; iterations=step
-            if movement <= toleranceMM { converged=true; break }
-        }
-        var distances=[Double?](repeating:nil,count:scan.vertices.count), sum=0.0, squares=0.0, maximum=0.0, inliers=0
-        for i in indices {
-            let (_,d)=tree.nearest(pose.applying(to:scan.vertices[i]))
-            guard d.isFinite else { throw RegistrationFailure.invalidMesh }
-            distances[i]=d; sum+=d; squares+=d*d; maximum=max(maximum,d)
-            if d <= cutoffMM { inliers+=1 }
-        }
-        guard inliers >= 3, sum.isFinite, squares.isFinite else { throw RegistrationFailure.insufficientOverlap }
-        return .init(meanMM:sum/Double(indices.count),maxMM:maximum,rmsMM:sqrt(squares/Double(indices.count)),
-                     distancesMM:distances,iterations:iterations,converged:converged,inlierCount:inliers,transform:pose)
+                              maxIterations: Int = 100, toleranceMM: Double = 0.0001) throws -> SurfaceReport {
+        guard selection.excludedScanVertices.allSatisfy(scan.vertices.indices.contains),
+              selection.excludedTargetTriangles.allSatisfy(targetLPS.triangles.indices.contains) else { throw RegistrationFailure.invalidSelection }
+        var o=RegistrationOptions();o.cutoffMM=cutoffMM;o.maxIterations=maxIterations;o.toleranceMM=toleranceMM
+        return try refine(scan:scan,vertices:selection.scanVertices.subtracting(selection.excludedScanVertices),
+                          reference:.surface(targetLPS,triangles:selection.targetTriangles.subtracting(selection.excludedTargetTriangles)),
+                          initial:initial,options:o)
     }
-}
+    /// Refines `initial` (scan-local mm to LPS) on the selected scan vertices. The scan is never modified.
+    /// Synchronous and cancellable: call it from a background task.
+    /// Throws when no fit exists; a fit that exists but cannot be trusted is returned with its `issues`.
+    public static func refine(scan: Mesh, vertices: Set<Int>, reference: RegistrationReference,
+                              initial: RigidTransform, options: RegistrationOptions = .init()) throws -> SurfaceReport {
+        try Task.checkCancellation()
+        guard scan.isValid, initial.isValid else { throw RegistrationFailure.invalidMesh }
+        guard options.isValid else { throw RegistrationFailure.invalidSettings }
+        guard vertices.count >= 3, vertices.allSatisfy(scan.vertices.indices.contains) else { throw RegistrationFailure.invalidSelection }
+        let normals=Welding(scan.vertices).normals(of:scan), indices=vertices.sorted()
+        var selected=indices.map { SamplePoint(position:Vec(scan.vertices[$0]),normal:normals[$0]) }
+        var sample=RobustICP.thin(selected,to:options.sampleLimit)
+        let (source,reversed)=try source(for:reference,sample:sample,initial:initial,options:options)
+        if reversed {
+            selected=selected.map { .init(position:$0.position,normal:$0.normal.map { -$0 }) }
+            sample=sample.map { .init(position:$0.position,normal:$0.normal.map { -$0 }) }
+        }
+        let icp=RobustICP(source:source,options:options)
+        let first=try icp.run(sample,from:initial,capture:options.capture)
+        let (best,ambiguity)=try icp.explore(RobustICP.thin(sample,to:min(800,options.sampleLimit)),around:first.pose)
+        let outcome=try icp.run(sample,from:best,capture:options.cutoffMM)
+        let constraint=icp.constraint(sample,outcome.pose)?.weakest ?? 0
 
-/// A transient proposal, not a second editable case. Only confirm writes to CaseStore.
-public struct RegistrationPreview: Sendable {
-    private let baseline: Core.Case
-    public let scan: Scan
-    public let report: SurfaceReport
-    private init(baseline: Core.Case, scan: Scan, report: SurfaceReport) {
-        self.baseline=baseline; self.scan=scan; self.report=report
+        var distances=[Double?](repeating:nil,count:scan.vertices.count), all=[Double](), overlapping=[Double]()
+        let pose=Pose(outcome.pose)
+        for (k,i) in indices.enumerated() {
+            if k % 4096 == 0 { try Task.checkCancellation() }
+            let p=pose.applying(selected[k].position), n=selected[k].normal.map(pose.rotating)
+            guard let d=source.distance(p,normal:n,within:options.cutoffMM) else { continue }
+            distances[i]=d;all.append(d)
+            if source.match(p,normal:n,within:options.cutoffMM) != nil { overlapping.append(d) }
+        }
+        guard let distribution=ResidualDistribution(all), let overlapDistribution=ResidualDistribution(overlapping) else { throw RegistrationFailure.insufficientOverlap }
+        let overlap=Double(overlapping.count)/Double(indices.count)
+        var issues=[RegistrationIssue]()
+        if !outcome.converged { issues.append(.notConverged) }
+        if overlap < options.minimumOverlap { issues.append(.insufficientOverlap(fraction:overlap)) }
+        if constraint < options.minimumConstraint { issues.append(.underconstrained(constraint:constraint)) }
+        if ambiguity > options.ambiguityMM { issues.append(.ambiguous(distanceMM:ambiguity)) }
+        if reversed { issues.append(.reversedNormals) }
+        return .init(distribution:distribution,overlapDistribution:overlapDistribution,distancesMM:distances,overlap:overlap,
+                     inlierCount:overlapping.count,constraint:constraint,ambiguityMM:ambiguity,
+                     correctionMM:RobustICP.displacement(initial,outcome.pose,sample),iterations:first.iterations+outcome.iterations,
+                     converged:outcome.converged,issues:issues,transform:outcome.pose)
     }
-    public static func prepare(store: CaseStore, scan: Scan, sourceLandmarks: [LPSPoint],
-                               targetLandmarksLPS: [LPSPoint], targetLPS: Mesh, selection: DentalSelection,
-                               cutoffMM: Double = 2) throws -> Self {
-        guard store.value.volume != nil else { throw RegistrationFailure.missingVolume }
-        guard let mesh=scan.geometry.mesh else { throw RegistrationFailure.invalidMesh }
-        if let old=store.value.scans.first(where: {$0.id == scan.id}), old != scan { throw RegistrationFailure.stalePreview }
-        let initial=try PointRegistration.align(source:sourceLandmarks,target:targetLandmarksLPS).transform
-        let report=try SurfaceRegistration.refine(scan:mesh,targetLPS:targetLPS,selection:selection,initial:initial,cutoffMM:cutoffMM)
-        var aligned=scan; aligned.geometry.transform=report.transform
-        return .init(baseline:store.value,scan:aligned,report:report)
-    }
-    /// Invoke only on explicit user approval. Any case edit since preview forces a new proposal.
-    public func confirm(in store: inout CaseStore) throws {
-        guard store.value == baseline else { throw RegistrationFailure.stalePreview }
-        guard report.converged else { throw RegistrationFailure.insufficientOverlap }
-        try store.edit { value in
-            if let i=value.scans.firstIndex(where: {$0.id == scan.id}) { value.scans[i]=scan }
-            else { value.scans.append(scan) }
+    /// Builds the reference and decides, by majority at the starting pose, whether the scan winds the other way.
+    private static func source(for reference: RegistrationReference, sample: [SamplePoint], initial: RigidTransform,
+                               options: RegistrationOptions) throws -> (any CorrespondenceSource,Bool) {
+        let pose=Pose(initial)
+        let placed=sample.compactMap { s in s.normal.map { (p:pose.applying(s.position),n:pose.rotating($0)) } }
+        switch reference {
+        case .surface(let mesh,let triangles):
+            guard mesh.isValid else { throw RegistrationFailure.invalidMesh }
+            guard triangles.allSatisfy(mesh.triangles.indices.contains), let tree=try TriangleTree(mesh,triangles:triangles) else {
+                throw RegistrationFailure.invalidSelection
+            }
+            let votes=placed.reduce(0.0) { sum,q in
+                guard let hit=tree.nearest(q.p,within:options.capture), !hit.onBoundary else { return sum }
+                return sum+(q.n.dot(hit.normal) < 0 ? -1 : 1)
+            }
+            return (SurfaceSource(tree:tree,minimumCosine:cos(options.maximumNormalAngleDegrees*Double.pi/180)),votes < 0)
+        case .volume(let volume,let minimum):
+            guard volume.spacingMM.isFinite, volume.spacingMM > 0, minimum.map({ $0.isFinite && $0 > 0 }) ?? true else { throw RegistrationFailure.invalidSettings }
+            var edges=EdgeSource(volume:volume,minimumContrast:0)
+            func contrasts(_ sign: Double) -> [Double] { placed.compactMap { edges.edge($0.p,$0.n*sign,within:options.capture)?.contrast }.sorted() }
+            let outward=contrasts(1), inward=contrasts(-1), reversed=inward.reduce(0,+) > outward.reduce(0,+)
+            let found=reversed ? inward : outward
+            guard found.count >= 3 else { throw RegistrationFailure.insufficientOverlap }
+            edges.minimumContrast=minimum ?? 0.35*found[found.count*9/10]
+            return (edges,reversed)
         }
     }
 }
